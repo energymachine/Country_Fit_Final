@@ -73,7 +73,7 @@ html{scroll-padding-top:90px;scroll-behavior:smooth}
 </style>
 <section class="hero" id="home">
   <img class="poster" src="img/promo-poster.jpg" alt="">
-  <video id="hv" autoplay muted loop playsinline preload="metadata" poster="img/promo-poster.jpg" aria-label="Country Fit members dancing in a Zumba class"><source src="video/promo.mp4" type="video/mp4"></video>
+  <video id="hv" muted loop playsinline preload="none" poster="img/promo-poster.jpg" aria-label="Country Fit members dancing in a Zumba class"></video>
   <div class="wrap">
     <span class="kick">Women’s fitness studio · Bavdhan &amp; Kothrud, Pune</span>
     <h1>Move strong.<br><span class="hl">Live long.</span></h1>
@@ -335,19 +335,23 @@ const C=[
 const tabs=document.getElementById('tabs'),panel=document.getElementById('panel'),fc=document.getElementById('fc');
 tabs.innerHTML=C.map((c,i)=>`<button role="tab" id="tab${i}" aria-selected="${!i}" data-i="${i}">${c.t}</button>`).join('');
 fc.innerHTML=C.map(c=>`<option>${c.t}</option>`).join('')+'<option>Not sure yet</option>';
-function show(i){const c=C[i];
+const SM=matchMedia('(max-width: 900px)').matches,RM=matchMedia('(prefers-reduced-motion: reduce)').matches,vsrc=k=>`video/${k}${SM?'-m':''}.mp4`;let clsOn=false,cur=0;
+function show(i){const c=C[i];cur=i;
  [...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j==i));panel.setAttribute('aria-labelledby','tab'+i);
- panel.innerHTML=`<div class="player"><video autoplay muted loop playsinline preload="metadata" poster="img/${c.k}-poster.jpg" aria-label="${c.t} class at Country Fit"><source src="video/${c.k}.mp4" type="video/mp4"></video><span class="live">Filmed at Country Fit</span></div>
+ panel.innerHTML=`<div class="player"><video muted loop playsinline preload="none" poster="img/${c.k}-poster.jpg" aria-label="${c.t} class at Country Fit"></video><span class="live">Filmed at Country Fit</span></div>
  <div><h3>${c.t}</h3><ul class="chips">${c.c.map(x=>`<li>${x}</li>`).join('')}</ul><p>${c.d}</p><ul class="ben">${c.b.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn" href="#trial" data-pick="${i}">Try ${c.t} free</a></div>`;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=panel.querySelector('video');v.removeAttribute('autoplay');v.controls=true;v.pause()}}
+ loadCls()}
+function loadCls(){const v=panel.querySelector('video');if(!v||!clsOn||v.src)return;v.src=vsrc(C[cur].k);if(RM)v.controls=true;else v.play().catch(()=>{})}
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
 tabs.addEventListener('keydown',e=>{const cur=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')=='true');const n=e.key=='ArrowRight'?(cur+1)%C.length:e.key=='ArrowLeft'?(cur+C.length-1)%C.length:-1;if(n>-1){show(n);tabs.children[n].focus();e.preventDefault()}});
 panel.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if(a){fc.selectedIndex=+a.dataset.pick;upd()}});
 show(0);
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){clsOn=true;loadCls();o.disconnect()}},{rootMargin:'400px 0px'}).observe(document.getElementById('classes'));
 
 const hv=document.getElementById('hv'),vt=document.getElementById('vt');
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){hv.pause();vt.textContent='▶';vt.setAttribute('aria-label','Play background video')}
-vt.onclick=()=>{if(hv.paused){hv.play().catch(()=>{});vt.textContent='❚❚';vt.setAttribute('aria-label','Pause background video')}else{hv.pause();vt.textContent='▶';vt.setAttribute('aria-label','Play background video')}};
+const startHero=()=>{hv.src=vsrc('promo');if(RM){vt.textContent='▶';vt.setAttribute('aria-label','Play background video')}else hv.play().catch(()=>{})};
+if(document.readyState==='complete')setTimeout(startHero,300);else addEventListener('load',()=>setTimeout(startHero,300));
+vt.onclick=()=>{if(!hv.src)hv.src=vsrc('promo');if(hv.paused){hv.play().catch(()=>{});vt.textContent='❚❚';vt.setAttribute('aria-label','Pause background video')}else{hv.pause();vt.textContent='▶';vt.setAttribute('aria-label','Play background video')}};
 
 const P=[
  {l:'Monthly',d:'Try the full timetable for a month.'},
