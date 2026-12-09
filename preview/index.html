@@ -111,7 +111,7 @@ html{scroll-padding-top:90px;scroll-behavior:smooth}
     <p class="lead">For over three years Country Fit has helped women across Bavdhan and Kothrud get stronger, fitter and more confident — with a holistic approach to exercise, nutrition and habits that last.</p>
     <ul class="why">
       <li><i>1</i><div><b>Personal programmes</b><span>Coaches build your plan around your goals and adjust it as you progress.</span></div></li>
-      <li><i>2</i><div><b>Six formats, one membership</b><span>Dance cardio, step aerobics, core, yoga, functional circuits and weights.</span></div></li>
+      <li><i>2</i><div><b>Six formats, one membership</b><span>Dance cardio, aerobics, core, yoga, functional circuits and weights.</span></div></li>
       <li><i>3</i><div><b>Diet &amp; nutrition guidance</b><span>Practical plans that work with everyday Indian home food.</span></div></li>
       <li><i>4</i><div><b>Flexible batches</b><span>Join whichever batch suits your day, morning or evening.</span></div></li>
     </ul>
@@ -165,7 +165,7 @@ html{scroll-padding-top:90px;scroll-behavior:smooth}
   <h2>Membership plans. <span class="hl">Every class included.</span></h2>
   <p class="lead">Choose a length that suits you — all six formats and diet guidance come with every plan.</p>
   <div class="grid" id="plangrid"></div>
-  <p class="note">Prices in INR. For half-yearly and yearly rates, current offers and batch timings, message us on WhatsApp.</p>
+  <p class="note">For plan prices, current offers and batch timings, message us on WhatsApp.</p>
 </div></section>
 
 <style>
@@ -326,7 +326,7 @@ footer a{text-decoration:none;color:#e8eee4}footer a:hover{color:var(--g)}
 const WA='917709507570';
 const C=[
  {k:'zumba',t:'Zumba',d:'Latin and Bollywood dance cardio that feels like a party. No dance experience needed — follow the coach and the beat.',b:['Burns serious calories while you have fun','Builds stamina, rhythm and confidence','Our most popular, highest-energy class'],c:['High energy','All levels','Cardio']},
- {k:'aerobics',t:'Step Aerobics',d:'Step-platform and floor routines that lift your heart rate and keep it there, with moves you’ll master in a week.',b:['Improves heart and lung fitness','Tones legs and glutes','Low-impact options for every knee'],c:['Cardio','Beginner friendly','Step']},
+ {k:'aerobics',t:'Aerobics',d:'Step-platform and floor routines that lift your heart rate and keep it there, with moves you’ll master in a week.',b:['Improves heart and lung fitness','Tones legs and glutes','Low-impact options for every knee'],c:['Cardio','Beginner friendly','Step']},
  {k:'core',t:'Core Training',d:'Mat-based ab and core work — crunches, planks, leg raises and twists — to build a strong, stable centre that protects your back.',b:['Flatter, stronger midsection','Better posture and less back pain','Supports every other workout you do'],c:['Core','Mat work','All levels']},
  {k:'yoga',t:'Yoga',d:'Guided asanas, breathwork and relaxation for flexibility, balance and calm — the perfect partner to your cardio days.',b:['Eases stiffness and back pain','Improves posture and breathing','Reduces stress, helps sleep'],c:['Flexibility','Mind & body','All levels']},
  {k:'functional',t:'Functional Training',d:'Circuits with kettlebells, bands and bodyweight moves that build real-life strength for lifting, carrying and climbing.',b:['Full-body strength and core stability','Better mobility for everyday movement','Short, intense, never boring'],c:['Strength','Circuits','Core']},
@@ -350,13 +350,13 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){hv.pause();vt.textCon
 vt.onclick=()=>{if(hv.paused){hv.play().catch(()=>{});vt.textContent='❚❚';vt.setAttribute('aria-label','Pause background video')}else{hv.pause();vt.textContent='▶';vt.setAttribute('aria-label','Play background video')}};
 
 const P=[
- {l:'Monthly',p:'₹3,000',s:'/ month',d:'Try the full timetable for a month.'},
- {l:'2 Months',p:'₹4,500',s:'onwards',d:'Build the habit with a little saving.'},
- {l:'Quarterly',p:'₹6,000',s:'onwards',d:'Our most chosen plan — real change takes 12 weeks.',hot:1},
- {l:'Half-Yearly',p:'Ask us',s:'',d:'Six months of every class plus diet guidance.'},
- {l:'Yearly',p:'Ask us',s:'',d:'Best monthly value for members who are all in.'}
+ {l:'Monthly',d:'Try the full timetable for a month.'},
+ {l:'2 Months',d:'Build the habit with a little saving.'},
+ {l:'Quarterly',d:'Our most chosen plan — real change takes 12 weeks.',hot:1},
+ {l:'Half-Yearly',d:'Six months of every class plus diet guidance.'},
+ {l:'Yearly',d:'Best monthly value for members who are all in.'}
 ];
-document.getElementById('plangrid').innerHTML=P.map(x=>`<div class="plan${x.hot?' hot':''}">${x.hot?'<span class="badge">Most popular</span>':''}<span class="len">${x.l}</span><span class="price">${x.p} <small>${x.s}</small></span><p>${x.d}</p><a class="btn${x.hot?'':' ghost'}" href="https://wa.me/${WA}?text=${encodeURIComponent('Hi Country Fit! I’m interested in the '+x.l+' membership. Please share details.')}">Enquire</a></div>`).join('');
+document.getElementById('plangrid').innerHTML=P.map(x=>`<div class="plan${x.hot?' hot':''}">${x.hot?'<span class="badge">Most popular</span>':''}<span class="len">${x.l}</span><p>${x.d}</p><a class="btn${x.hot?'':' ghost'}" href="https://wa.me/${WA}?text=${encodeURIComponent('Hi Country Fit! I’m interested in the '+x.l+' membership. Please share the price and details.')}">Get price</a></div>`).join('');
 
 const T=[['amaan','Amaan Shaikh','Aerobics Coach'],['poonam','Poonam Chormale','Zumba Instructor'],['chandramauli','Chandramauli','Yoga Expert'],['umesh','Umesh Gujjar','Zumba Instructor'],['devarth','Devarth Chaudhary','Functional Trainer']];
 document.getElementById('coaches').innerHTML=T.map(([f,n,r])=>`<article class="coach"><img src="img/${f}.jpg" alt="${n}, ${r}" loading="lazy"><div><b>${n}</b><span>${r}</span></div></article>`).join('');
