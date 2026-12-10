@@ -41,7 +41,7 @@ html{scroll-padding-top:90px;scroll-behavior:smooth}
 .top{position:sticky;top:0;z-index:40;background:#0c0e0bf2;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .bar{display:flex;align-items:center;gap:20px;padding:8px max(5vw,16px)}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
-.logo img{height:64px;width:auto}
+.logo img{height:64px;width:auto;transform:translateY(-8%)}
 .logo b{display:block;font:800 30px/1 "Saira Condensed",Impact,sans-serif;letter-spacing:.5px;white-space:nowrap}.logo b span{color:var(--g)}
 .logo small{display:block;font-size:13px;color:var(--g);margin-top:3px;white-space:nowrap}
 .top .btn{white-space:nowrap}
@@ -213,6 +213,7 @@ html{scroll-padding-top:90px;scroll-behavior:smooth}
 #rsl{font-size:14px;color:var(--mute2)}
 textarea{font:16px Inter,sans-serif;padding:12px 14px;border:2px solid #dfe5d9;background:#fff;color:var(--ink);width:100%;border-radius:0;resize:vertical}textarea:focus{border-color:var(--g2);outline:none}
 @media(max-width:820px){.rform{grid-template-columns:1fr}}
+.ok{color:#2f7a0c;font-weight:600;margin:0;min-height:1em}
 .rev figcaption{font:700 22px "Saira Condensed",Impact,sans-serif;text-transform:uppercase}
 </style>
 <section class="reviews band light" id="reviews"><div class="wrap">
@@ -220,13 +221,15 @@ textarea{font:16px Inter,sans-serif;padding:12px 14px;border:2px solid #dfe5d9;b
   <div class="rnav"><button id="rp" aria-label="Previous review">←</button><button id="rn" aria-label="Next review">→</button></div></div>
   <div class="reel" id="reel" tabindex="0" aria-label="Member reviews"></div>
   <div class="rform">
-    <div><h3>Share your experience</h3><p class="lead" style="margin:0">Tell us how Country Fit has worked for you. Your review goes to our team on WhatsApp, and we’ll add it here.</p></div>
+    <div><h3>Share your experience</h3><p class="lead" style="margin:0" id="rlead">Tell us how Country Fit has worked for you. Your review goes to our team on WhatsApp, and we’ll add it here.</p></div>
     <form id="rf" novalidate>
       <fieldset class="stars-in"><legend>Your rating</legend><div id="rs" role="radiogroup" aria-label="Star rating"></div><span id="rsl" aria-live="polite">Tap a star</span></fieldset>
       <label for="rvn">Your name<input id="rvn" autocomplete="name" placeholder="e.g. Priya"></label>
       <label for="rt">Your review<textarea id="rt" rows="4" maxlength="600" placeholder="What do you enjoy most about training with us?"></textarea></label>
       <p class="err" id="rerr" aria-live="polite"></p>
+      <input id="rhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" name="website">
       <a class="btn" id="rsend" href="https://wa.me/917709507570">Send review on WhatsApp</a>
+      <p class="ok" id="rok" aria-live="polite"></p>
     </form>
   </div>
 </div></section>
@@ -393,7 +396,12 @@ const R=[
  ['Priya Kulkarni','I’ve been a member for 3 years. This club gives all types of workouts on one platform — yoga, Zumba, aerobics, weight training and more. All the trainers are very friendly and put in lots of effort for us.']
 ];
 const reel=document.getElementById('reel');
-reel.innerHTML=R.map(([n,t])=>`<figure class="rev"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>“${t}”</blockquote><figcaption>${n}</figcaption></figure>`).join('');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const card=(n,t,r=5)=>{r=Math.max(1,Math.min(5,Math.round(+r)||5));return `<figure class="rev"><div class="stars" role="img" aria-label="${r} out of 5 stars">${'★'.repeat(r)}${'☆'.repeat(5-r)}</div><blockquote>“${esc(t)}”</blockquote><figcaption>${esc(n)}</figcaption></figure>`};
+reel.innerHTML=R.map(([n,t])=>card(n,t)).join('');
+/* Paste the Google Apps Script web app URL here to post reviews straight onto the site. Empty = reviews go by WhatsApp. */
+const REVIEWS_API='';
+if(REVIEWS_API){fetch(REVIEWS_API).then(r=>r.json()).then(d=>{if(Array.isArray(d.reviews)&&d.reviews.length)reel.insertAdjacentHTML('afterbegin',d.reviews.map(x=>card(x.name,x.review,x.rating)).join(''))}).catch(()=>{})}
 const step=d=>reel.scrollBy({left:d*(reel.firstElementChild.offsetWidth+16),behavior:'smooth'});
 document.getElementById('rp').onclick=()=>step(-1);document.getElementById('rn').onclick=()=>step(1);
 reel.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){step(1);e.preventDefault()}if(e.key=='ArrowLeft'){step(-1);e.preventDefault()}});
@@ -421,7 +429,15 @@ rs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRate(
 rs.addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowUp'){setRate(Math.min(5,rate+1));rs.children[rate-1].focus();e.preventDefault()}if(e.key=='ArrowLeft'||e.key=='ArrowDown'){setRate(Math.max(1,rate-1));rs.children[rate-1].focus();e.preventDefault()}});
 function rupd(){rsend.href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hi Country Fit! Here's my review for the website.\nRating: ${'★'.repeat(rate)}${'☆'.repeat(5-rate)} (${rate}/5)\nName: ${rvn.value.trim()||'-'}\nReview: ${rt.value.trim()||'-'}`)}`}
 document.getElementById('rf').addEventListener('input',rupd);document.getElementById('rf').addEventListener('submit',e=>e.preventDefault());
-rsend.addEventListener('click',e=>{const m=!rate?'Please choose a star rating.':!rvn.value.trim()?'Please add your name.':!rt.value.trim()?'Please write a few words about your experience.':'';if(m){e.preventDefault();rerr.textContent=m}else rerr.textContent=''});
+const rok=document.getElementById('rok');
+if(REVIEWS_API){rsend.textContent='Post my review';rsend.removeAttribute('href');rsend.setAttribute('role','button');rsend.tabIndex=0;document.getElementById('rlead').textContent='Tell us how Country Fit has worked for you. Your review appears here as soon as you post it.'}
+async function postReview(){rsend.style.pointerEvents='none';rsend.textContent='Posting…';
+ try{const r=await fetch(REVIEWS_API,{method:'POST',body:JSON.stringify({name:rvn.value.trim(),review:rt.value.trim(),rating:rate,website:document.getElementById('rhp').value})});const d=await r.json();if(!d.ok)throw new Error(d.error||'failed');
+  reel.insertAdjacentHTML('afterbegin',card(rvn.value.trim(),rt.value.trim(),rate));reel.scrollTo({left:0,behavior:'smooth'});rok.textContent='Thank you! Your review is now on our site.';rvn.value='';rt.value='';setRate(0)}
+ catch(err){rerr.textContent='Sorry, your review could not be posted. Please try again.'}
+ rsend.style.pointerEvents='';rsend.textContent='Post my review'}
+rsend.addEventListener('click',e=>{rok.textContent='';const m=!rate?'Please choose a star rating.':!rvn.value.trim()?'Please add your name.':!rt.value.trim()?'Please write a few words about your experience.':'';if(m){e.preventDefault();rerr.textContent=m;return}rerr.textContent='';if(REVIEWS_API){e.preventDefault();postReview()}});
+rsend.addEventListener('keydown',e=>{if(REVIEWS_API&&(e.key==='Enter'||e.key===' ')){e.preventDefault();rsend.click()}});
 rupd();
 upd();document.getElementById('yr').textContent=new Date().getFullYear();
 }
