@@ -178,7 +178,7 @@ const keepMe = (u) => { me = u; mem.set('cf-me', u ? JSON.stringify(u) : ''); wh
 /* a form that needs an account: fills in the member, or offers log in. On countryfit.in before the script is connected, the WhatsApp forms stay as they are */
 function who() {
   const on = !!store, u = on ? me : null, first = u ? u.name.trim().split(/\s+/)[0] : '';
-  document.querySelectorAll('[data-acc]').forEach((b) => { b.hidden = !on; }); document.querySelectorAll('[data-new]').forEach((b) => { b.hidden = !on || !!u; }); $('accbar').hidden = !on || !!u;
+  document.querySelectorAll('[data-acc]').forEach((b) => { b.hidden = !on; }); document.querySelectorAll('[data-new]').forEach((b) => { b.hidden = !on || !!u; }); document.querySelectorAll('[data-out]').forEach((b) => { b.hidden = !u; }); $('accbar').hidden = !on; $('accbar').firstElementChild.textContent = u ? `Hi, ${first}` : 'Log in';
   const a = $('acc'); a.classList.toggle('in', !!u); a.textContent = u ? `Hi, ${first}` : 'Log in'; a.setAttribute('aria-label', u ? `Your account, ${u.name}` : 'Log in'); document.querySelector('.navacc').textContent = u ? `Your account: ${u.name}` : 'Log in';
   ['rn', 'gn', 'an', 'am'].forEach((id) => { $(id).parentElement.hidden = on; }); $('an').parentElement.parentElement.hidden = on;
   document.querySelectorAll('[data-asme]').forEach((p) => { p.hidden = !u; if (u) { p.textContent = 'Logged in as '; const b = document.createElement('b'); b.textContent = u.name; p.append(b); } });
@@ -192,7 +192,8 @@ const go = (n) => { step = n; if (n === 1 || n === 3) { $('q' + n).prepend($('qd
 const login = (then, isNew = false) => { after = then || null; fresh = isNew; if (!dlg.open) dlg.showModal(); go(me ? 4 : 1); };
 const need = (err) => { if (me) return true; login(() => { err.textContent = ''; }); return false; };
 const lost = (e) => { if (e?.message !== 'login') return false; keepMe(null); login(); $('qerr').textContent = 'Please log in again.'; return true; };
-const recheck = () => { if (me) store.check().then((d) => { if (d.user) keepMe({...me, ...d.user}); }).catch((e) => { if (e.message === 'login') keepMe(null); }); };
+/* the answer can arrive after a log out, or after someone else logs in: only use it for the login that asked */
+const recheck = () => { const t = me; if (t) store.check().then((d) => { if (d.user && me === t) keepMe({...me, ...d.user}); }).catch((e) => { if (e.message === 'login' && me === t) keepMe(null); }); };
 const inside = (d) => { keepMe({name: d.user.name, email: d.user.email, last4: d.user.last4, branch: d.user.branch, token: d.token || ''}); dlg.close(); after?.(); after = null; };
 const ask = (id, busy, f) => $(id).addEventListener('submit', async (e) => { e.preventDefault(); const b = $(id).querySelector('.btn'), t = b.textContent; if (b.disabled) return; $('qerr').textContent = ''; b.disabled = true; b.textContent = busy;
   try { const m = await f(); if (m) $('qerr').textContent = m; } catch (x) { $('qerr').textContent = QT[x.message] || 'That did not go through. Check your connection and try again.'; } b.disabled = false; b.textContent = t; });
@@ -203,7 +204,8 @@ ask('q2', 'Checking…', async () => { const c = $('qc').value; if (c.length !==
 ask('q3', 'Creating…', async () => { const d = details(); if (typeof d === 'string') return d; inside(await store.create({ticket, ...d})); });
 $('qc').addEventListener('input', () => { $('qc').value = $('qc').value.replace(/\D/g, '').slice(0, 6); });
 $('qback').onclick = () => go(1); $('qx').onclick = () => dlg.close(); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-$('qout').onclick = () => { if (store?.live && said()) navigator.serviceWorker?.getRegistration().then(async (g) => { const sub = await g?.pushManager.getSubscription(); await sub?.unsubscribe(); }).catch(() => {}); mem.set('cf-remind', ''); $('dn').value = ''; keepMe(null); $('rn').value = $('gn').value = $('an').value = $('am').value = ''; ['cf-name', 'cf-last4'].forEach((k) => mem.set(k, '')); $('adone').hidden = true; $('af').hidden = false; dlg.close(); };
+const logout = () => { if (store?.live && said()) navigator.serviceWorker?.getRegistration().then(async (g) => { const sub = await g?.pushManager.getSubscription(); await sub?.unsubscribe(); }).catch(() => {}); mem.set('cf-remind', ''); $('dn').value = ''; keepMe(null); $('rn').value = $('gn').value = $('an').value = $('am').value = ''; ['cf-name', 'cf-last4'].forEach((k) => mem.set(k, '')); $('adone').hidden = true; $('af').hidden = false; if (dlg.open) dlg.close(); };
+$('qout').onclick = logout; document.querySelectorAll('[data-out]').forEach((b) => b.addEventListener('click', logout));
 document.querySelectorAll('[data-acc]').forEach((b) => b.addEventListener('click', () => login()));
 document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', () => login(null, true)));
 $('qmode').onclick = () => { fresh = !fresh; go(1); };
@@ -239,8 +241,6 @@ function dbStore(db, assets) {
     punch: async (p) => { const ref = db.doc(`attendance/${today()}_${p.branch}_${p.batch}_${hash(p.name.toLowerCase() + p.last4)}`), s = await ref.get(); if (s.exists) return {already: true, time: s.data().time}; const time = clock(); await ref.set({...p, date: today(), time, at: Date.now()}); return {time}; }};
 }
 function mode() { const on = !!store, g = !!store?.goal; $('ggo').hidden = $('gphotos').hidden = !g; $('gwa').hidden = g; $('glead').textContent = g ? 'Reached a goal? Share your story and your transformation photos.' : 'Reached a goal? Write your story, then add your transformation photos in the WhatsApp chat that opens.'; $('rgo').hidden = $('ago').hidden = !on; $('rwa').hidden = $('awa').hidden = on; $('rlead').textContent = on ? 'Trained with us? Your rating and review appear here the moment you post.' : 'Trained with us? Send us your rating and review, and we’ll add it here.';  who(); }
-if (API) store = apiStore(); mode(); if (store) recheck();
-if (!API && window.claude?.use) Promise.all([window.claude.use('db'), window.claude.use('assets').catch(() => null)]).then(([db, assets]) => { if (db) { store = dbStore(db, assets); mode(); recheck(); } }).catch(() => {});
 
 /* rate and review */
 let rate = 0; const pick = $('pick'), RL = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
@@ -303,4 +303,8 @@ $('dgo').addEventListener('click', (e) => { const v = (id) => $(id).value.trim()
 $('tf').addEventListener('submit', (e) => { e.preventDefault(); $('fsend').click(); });
 $('fsend').addEventListener('click', (e) => { const n = $('fn').value.trim(); $('ferr').textContent = n ? '' : 'Please add your name so we know who to expect.'; if (!n) { e.preventDefault(); $('fn').focus(); return; } $('fsend').href = wa(`Hi Country Fit! I'd like to book a trial class.\nName: ${n}\nBranch: ${$('fb').value}\nClass: ${$('fc').value}\nPreferred time: ${$('ft').value}`); });
 $('yr').textContent = new Date().getFullYear();
+
+/* ---------- start: keep this last, it uses everything above ---------- */
+if (API) store = apiStore(); mode(); if (store) recheck();
+if (!API && window.claude?.use) Promise.all([window.claude.use('db'), window.claude.use('assets').catch(() => null)]).then(([db, assets]) => { if (db) { store = dbStore(db, assets); mode(); recheck(); } }).catch(() => {});
 }
