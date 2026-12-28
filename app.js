@@ -172,13 +172,14 @@ $('gf').addEventListener('submit', async (e) => { e.preventDefault(); if (!store
 $('gwa').addEventListener('click', (e) => { const m = $('gerr').textContent = gbad(false); if (m) { e.preventDefault(); return; } $('gwa').href = wa(`Hi Country Fit! I'd like to share my transformation on the website.\nName: ${$('gn').value.trim()}\nWhat I achieved: ${$('gt').value.trim()}\nI am 18 or older, the photos are of me, and you may show them with my name.\n(My photos are below)`); });
 
 /* ---------- accounts: open to everyone, email + 6-digit code ---------- */
-let me = null, step = 1, mail = '', ticket = '', after = null; try { me = JSON.parse(mem.get('cf-me') || 'null'); } catch {}
+let me = null, step = 1, mail = '', ticket = '', after = null, fresh = false; try { me = JSON.parse(mem.get('cf-me') || 'null'); } catch {}
 const dlg = $('acct'), QT = {code: 'That code is not right. Please check it and try again.', expired: 'That code has expired. Please ask for a new one.', busy: 'Too many tries just now. Please wait a while and try again.', closed: 'This account has been turned off. Please message us on WhatsApp.', email: 'Please check your email address.', missing: 'Please check your details and try again.'};
 const keepMe = (u) => { me = u; mem.set('cf-me', u ? JSON.stringify(u) : ''); who(); };
 /* a form that needs an account: fills in the member, or offers log in. On countryfit.in before the script is connected, the WhatsApp forms stay as they are */
 function who() {
-  const on = !!store, u = on ? me : null, face = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="6.2" r="4"/><path d="M2 19c.6-4.600 3.800-7 8-7s7.400 2.400 8 7"/></svg>';
-  document.querySelectorAll('[data-acc]').forEach((b) => { b.hidden = !on; }); const a = $('acc'); a.classList.toggle('in', !!u); a.innerHTML = u ? esc([...u.name][0].toUpperCase()) : face; a.setAttribute('aria-label', u ? `Your account, ${u.name}` : 'Log in or create an account'); document.querySelector('.navacc').textContent = u ? `Your account: ${u.name}` : 'Log in or create an account';
+  const on = !!store, u = on ? me : null, first = u ? u.name.trim().split(/\s+/)[0] : '';
+  document.querySelectorAll('[data-acc]').forEach((b) => { b.hidden = !on; }); document.querySelectorAll('[data-new]').forEach((b) => { b.hidden = !on || !!u; }); $('accbar').hidden = !on || !!u;
+  const a = $('acc'); a.classList.toggle('in', !!u); a.textContent = u ? `Hi, ${first}` : 'Log in'; a.setAttribute('aria-label', u ? `Your account, ${u.name}` : 'Log in'); document.querySelector('.navacc').textContent = u ? `Your account: ${u.name}` : 'Log in';
   ['rn', 'gn', 'an', 'am'].forEach((id) => { $(id).parentElement.hidden = on; }); $('an').parentElement.parentElement.hidden = on;
   document.querySelectorAll('[data-asme]').forEach((p) => { p.hidden = !u; if (u) { p.textContent = 'Logged in as '; const b = document.createElement('b'); b.textContent = u.name; p.append(b); } });
   if (u) { $('rn').value = $('gn').value = $('an').value = u.name; $('am').value = u.last4; if (dirty !== u.email) { $('ab').value = u.branch; dirty = u.email; } }
@@ -186,22 +187,26 @@ function who() {
   $('mf2').hidden = !u; if (u) { if (!$('dn').value) $('dn').value = u.name; rshow(); }
 }
 let dirty = '';
-const go = (n) => { step = n; [1, 2, 3, 4].forEach((k) => { $('q' + k).hidden = k !== n; }); $('qerr').textContent = ''; $('qh').textContent = ['', 'Log in or sign up', 'Check your email', 'Create your account', 'Your account'][n];
-  $('qp').textContent = n === 1 ? 'New here? Use the same box. We’ll email you a code, so there is no password to remember.' : n === 2 ? `We sent a code to ${mail}. It works for 10 minutes. If you can’t see it, look in spam.` : n === 3 ? 'Just a few details and you’re in.' : `${me?.name}, ${me?.email}, ${me?.branch}`; $(['', 'qe', 'qc', 'qn', 'qout'][n]).focus(); };
-const login = (then) => { after = then || null; if (!dlg.open) dlg.showModal(); go(me ? 4 : 1); };
+const go = (n) => { step = n; if (n === 1 || n === 3) { $('q' + n).prepend($('qd')); $('qd').hidden = n === 1 && !fresh; } $('qsend').textContent = fresh ? 'Create account' : 'Log in'; $('qswap').firstElementChild.textContent = fresh ? 'Already have an account?' : 'New here?'; $('qmode').textContent = fresh ? 'Log in' : 'Create account'; [1, 2, 3, 4].forEach((k) => { $('q' + k).hidden = k !== n; }); $('qerr').textContent = ''; $('qh').textContent = ['', fresh ? 'Create account' : 'Log in', 'Check your email', 'Create your account', 'Your account'][n];
+  $('qp').textContent = n === 1 ? fresh ? 'We’ll email you a code to confirm it’s you. There is no password to remember.' : 'Enter your email and we’ll send you a code. There is no password to remember.' : n === 2 ? `We sent a code to ${mail}. It works for 10 minutes. If you can’t see it, look in spam.` : n === 3 ? 'There is no account with this email yet. Add your details to create one.' : `${me?.name}, ${me?.email}, ${me?.branch}`; $(['', fresh ? 'qn' : 'qe', 'qc', 'qn', 'qout'][n]).focus(); };
+const login = (then, isNew = false) => { after = then || null; fresh = isNew; if (!dlg.open) dlg.showModal(); go(me ? 4 : 1); };
 const need = (err) => { if (me) return true; login(() => { err.textContent = ''; }); return false; };
 const lost = (e) => { if (e?.message !== 'login') return false; keepMe(null); login(); $('qerr').textContent = 'Please log in again.'; return true; };
 const recheck = () => { if (me) store.check().then((d) => { if (d.user) keepMe({...me, ...d.user}); }).catch((e) => { if (e.message === 'login') keepMe(null); }); };
 const inside = (d) => { keepMe({name: d.user.name, email: d.user.email, last4: d.user.last4, branch: d.user.branch, token: d.token || ''}); dlg.close(); after?.(); after = null; };
 const ask = (id, busy, f) => $(id).addEventListener('submit', async (e) => { e.preventDefault(); const b = $(id).querySelector('.btn'), t = b.textContent; if (b.disabled) return; $('qerr').textContent = ''; b.disabled = true; b.textContent = busy;
   try { const m = await f(); if (m) $('qerr').textContent = m; } catch (x) { $('qerr').textContent = QT[x.message] || 'That did not go through. Check your connection and try again.'; } b.disabled = false; b.textContent = t; });
-ask('q1', 'Sending…', async () => { mail = $('qe').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return QT.email; const d = await store.code(mail); $('qc').value = ''; go(2); if (d.preview) $('qp').textContent = 'This is the preview, so no email is sent. Use the code 123456.'; });
-ask('q2', 'Checking…', async () => { const c = $('qc').value; if (c.length !== 6) return 'Please enter all 6 digits.'; const d = await store.verify(mail, c); if (d.user) inside(d); else { ticket = d.ticket; go(3); } });
-ask('q3', 'Creating…', async () => { const name = $('qn').value.trim(), m = $('qm').value.replace(/\D/g, '').replace(/^(?:0|91)(?=\d{10}$)/, ''); if (!name) return 'Please add your name.'; if (m.length !== 10) return 'Please add your 10-digit mobile number.'; inside(await store.create({ticket, name, mobile: m, branch: $('qb').value})); });
+const details = () => { const name = $('qn').value.trim(), m = $('qm').value.replace(/\D/g, '').replace(/^(?:0|91)(?=\d{10}$)/, ''); return !name ? 'Please add your name.' : m.length !== 10 ? 'Please add your 10-digit mobile number.' : {name, mobile: m, branch: $('qb').value}; };
+ask('q1', 'Sending…', async () => { if (fresh && typeof details() === 'string') return details(); mail = $('qe').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return QT.email; const d = await store.code(mail); $('qc').value = ''; go(2); if (d.preview) $('qp').textContent = 'This is the preview, so no email is sent. Use the code 123456.'; });
+ask('q2', 'Checking…', async () => { const c = $('qc').value; if (c.length !== 6) return 'Please enter all 6 digits.'; const d = await store.verify(mail, c); if (d.user) { inside(d); if (fresh) { login(); $('qp').textContent = `You already had an account, so we logged you in. ${$('qp').textContent}`; } return; }
+  ticket = d.ticket; if (!fresh) return go(3); try { inside(await store.create({ticket, ...details()})); } catch (x) { go(3); $('qp').textContent = 'Please check your details and try once more.'; throw x; } });
+ask('q3', 'Creating…', async () => { const d = details(); if (typeof d === 'string') return d; inside(await store.create({ticket, ...d})); });
 $('qc').addEventListener('input', () => { $('qc').value = $('qc').value.replace(/\D/g, '').slice(0, 6); });
 $('qback').onclick = () => go(1); $('qx').onclick = () => dlg.close(); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 $('qout').onclick = () => { if (store?.live && said()) navigator.serviceWorker?.getRegistration().then(async (g) => { const sub = await g?.pushManager.getSubscription(); await sub?.unsubscribe(); }).catch(() => {}); mem.set('cf-remind', ''); $('dn').value = ''; keepMe(null); $('rn').value = $('gn').value = $('an').value = $('am').value = ''; ['cf-name', 'cf-last4'].forEach((k) => mem.set(k, '')); $('adone').hidden = true; $('af').hidden = false; dlg.close(); };
 document.querySelectorAll('[data-acc]').forEach((b) => b.addEventListener('click', () => login()));
+document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', () => login(null, true)));
+$('qmode').onclick = () => { fresh = !fresh; go(1); };
 
 /* ---------- where live reviews, goals and attendance are kept ---------- */
 const TZ = 'Asia/Kolkata', today = () => new Date().toLocaleDateString('en-CA', {timeZone: TZ}), clock = () => new Date().toLocaleTimeString('en-IN', {timeZone: TZ, hour: 'numeric', minute: '2-digit'});

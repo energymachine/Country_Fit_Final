@@ -55,17 +55,23 @@ input,select,textarea{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;
 .nav{display:flex;margin-left:auto}.nav a{padding:12px 4px;text-decoration:none;font-weight:600;font-size:14px;color:#dbe3d6;white-space:nowrap}.nav a:hover{color:var(--g)}
 .top .btn{min-height:44px;padding:0 18px;font-size:18px;white-space:nowrap}
 .menu{display:none;width:46px;height:44px;border:1px solid #ffffff3d;background:none;color:#fff;cursor:pointer;place-items:center}
-.acc{flex:none;width:46px;height:44px;border:1px solid #ffffff3d;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;font:800 22px/1 var(--disp)}.acc:hover{border-color:var(--g);color:var(--g)}.acc.in{background:var(--g);border-color:var(--g);color:#0a0d08}.navacc{display:none}
-@media(max-width:1270px){.menu{display:grid}.top .btn{margin-left:auto}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:#0b0f0a;border-bottom:1px solid var(--line);padding:8px max(4vw,16px) 16px;grid-template-columns:repeat(2,minmax(0,1fr))}.nav.on{display:grid}.nav a{font-size:17px}}
-@media(max-width:460px){.acc{display:none}.navacc{display:block;grid-column:1/-1;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--g);font:600 17px Inter,sans-serif;padding:14px 5px;cursor:pointer}.bar{gap:10px}.logo{gap:8px}.logo img{height:46px}.logo b{font-size:22px}.logo small{display:none}.top .btn{padding:0 12px;font-size:16px}}
+.top .btn.line,.accbar .btn.line{background:none;color:#fff;border:2px solid #ffffff80;box-shadow:none}.top .btn.line:hover,.accbar .btn.line:hover{border-color:var(--g);color:var(--g)}.top .btn.in{max-width:220px;overflow:hidden;text-overflow:ellipsis;display:block;border-color:var(--g)}
+.accbar{display:none;position:relative;z-index:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px max(4vw,16px);background:#0b0f0a;border-bottom:1px solid var(--line)}.accbar .btn{padding:0 10px;min-height:48px;font-size:19px}.accbar[hidden],.top .btn[hidden]{display:none}
+.navacc{display:none}
+@media(min-width:1271px){.bar{flex-wrap:wrap;gap:2px 14px;padding-bottom:0}.logo{margin-right:auto}.nav{order:9;flex:1 0 100%;justify-content:space-between;margin:0;border-top:1px solid var(--line)}.nav a{font-size:16px}html{scroll-padding-top:130px}main .hero{min-height:min(860px,calc(100svh - 122px))}}
+@media(max-width:1270px){.menu{display:grid}.logo{margin-right:auto}.nav{display:none;position:absolute;left:0;right:0;top:100%;background:#0b0f0a;border-bottom:1px solid var(--line);padding:8px max(4vw,16px) 16px;grid-template-columns:repeat(2,minmax(0,1fr))}.nav.on{display:grid}.nav a{font-size:17px}}
+@media(max-width:760px){.top .acc{display:none!important}.accbar:not([hidden]){display:grid}.navacc:not([hidden]){display:block;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--g);font:600 17px Inter,sans-serif;padding:14px 5px;cursor:pointer}.navacc[data-acc]{grid-column:1}.navacc[data-new]{grid-column:2}.accbar:not([hidden])~main .hero{min-height:calc(100svh - 137px)}}
+@media(max-width:460px){.bar{gap:10px}.logo{gap:8px}.logo img{height:46px}.logo b{font-size:22px}.logo small{display:none}.top .btn{padding:0 12px;font-size:16px}}
 </style>
 <header class="top"><div class="bar">
   <a class="logo" href="#home" aria-label="Country Fit home"><img src="img/logo-mark.png" alt="" width="50" height="60"><span><b>COUNTRY <span>FIT</span></b><small>Move strong, live long</small></span></a>
-  <nav class="nav" id="nav" aria-label="Main"><a href="#classes">Classes</a><a href="#team">Team</a><a href="#achievements">Achievements</a><a href="#memories">Memories</a><a href="#festives">Festives</a><a href="#trekking">Trekking</a><a href="#corporate">Corporate</a><a href="#attendance">Attendance</a><a href="#diet">Diet</a><a href="#reviews">Reviews</a><a href="#branches">Branches</a><button class="navacc" data-acc></button></nav>
+  <nav class="nav" id="nav" aria-label="Main"><a href="#classes">Classes</a><a href="#team">Team</a><a href="#achievements">Achievements</a><a href="#memories">Memories</a><a href="#festives">Festives</a><a href="#trekking">Trekking</a><a href="#corporate">Corporate</a><a href="#attendance">Attendance</a><a href="#diet">Diet</a><a href="#reviews">Reviews</a><a href="#branches">Branches</a><button class="navacc" data-acc></button><button class="navacc" data-new>Create account</button></nav>
+  <button class="btn line acc" id="acc" data-acc hidden>Log in</button>
+  <button class="btn line acc" id="acn" data-new hidden>Create account</button>
   <a class="btn" href="#trial">Book a Trial</a>
-  <button class="acc" id="acc" data-acc aria-label="Log in or create an account"></button>
   <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 1.5h22M0 8h22M0 14.5h22" stroke="currentColor" stroke-width="2.4"/></svg></button>
 </div></header>
+<div class="accbar" id="accbar" hidden><button class="btn line" data-acc>Log in</button><button class="btn" data-new>Create account</button></div>
 
 <main>
 <style>
@@ -378,9 +384,9 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;paddi
 </style>
 <dialog class="acct" id="acct" aria-labelledby="qh"><button class="x" id="qx" aria-label="Close">✕</button>
   <h3 id="qh"></h3><p class="lead" id="qp"></p>
-  <form class="form" id="q1" novalidate><label for="qe">Your email<input id="qe" type="email" autocomplete="email" maxlength="100"></label><button class="btn">Send me a code</button></form>
+  <form class="form" id="q1" novalidate><label for="qe">Your email<input id="qe" type="email" autocomplete="email" maxlength="100"></label><button class="btn" id="qsend">Send me a code</button><p class="small" id="qswap"><span></span> <button type="button" class="link" id="qmode"></button></p></form>
   <form class="form" id="q2" novalidate hidden><label for="qc">6-digit code<input id="qc" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><button class="btn">Continue</button><button type="button" class="link" id="qback">Use a different email</button></form>
-  <form class="form" id="q3" novalidate hidden><label for="qn">Your name<input id="qn" autocomplete="name" maxlength="60"></label><label for="qm">Mobile number<input id="qm" type="tel" autocomplete="tel-national" maxlength="16"></label><label for="qb">Branch<select id="qb"><option>Bavdhan</option><option>Kothrud</option></select></label><button class="btn">Create my account</button><p class="small">Your name shows on what you post. Your email and mobile are only for the studio.</p></form>
+  <form class="form" id="q3" novalidate hidden><div class="form" id="qd"><label for="qn">Your name<input id="qn" autocomplete="name" maxlength="60"></label><label for="qm">Mobile number<input id="qm" type="tel" autocomplete="tel-national" maxlength="16"></label><label for="qb">Branch<select id="qb"><option>Bavdhan</option><option>Kothrud</option></select></label></div><button class="btn">Create my account</button><p class="small">Your name shows on what you post. Your email and mobile are only for the studio.</p></form>
   <div class="form" id="q4" hidden><button class="btn" id="qout">Log out</button><p class="small">To change your details or delete your account, message us on WhatsApp.</p></div>
   <p class="err" id="qerr" role="alert" style="margin-top:14px"></p>
 </dialog>
@@ -399,7 +405,7 @@ footer a{display:inline-block;padding:8px 0;text-decoration:none;color:#e8eee4;m
 </div></footer>
 <a class="fab" href="https://wa.me/917709507570" aria-label="Chat on WhatsApp"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3c.2.2 2.2 3.4 5.4 4.7 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5s.3-1.3.2-1.5-.3-.2-.6-.4Z"/></svg></a>
 
-<script src="app.js?v=1228c"></script>
+<script src="app.js?v=1228d"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module" src="scene.js?v=1228"></script>
 </body>
