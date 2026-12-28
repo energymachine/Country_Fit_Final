@@ -183,6 +183,7 @@ function who() {
   document.querySelectorAll('[data-asme]').forEach((p) => { p.hidden = !u; if (u) { p.textContent = 'Logged in as '; const b = document.createElement('b'); b.textContent = u.name; p.append(b); } });
   if (u) { $('rn').value = $('gn').value = $('an').value = u.name; $('am').value = u.last4; if (dirty !== u.email) { $('ab').value = u.branch; dirty = u.email; } }
   if (on) { $('rgo').textContent = u ? 'Post my review' : 'Log in to post'; $('ggo').textContent = u ? 'Share my transformation' : 'Log in to share'; $('ago').textContent = u ? 'Punch in' : 'Log in to punch in'; $('aagain').textContent = 'Back'; }
+  $('mf2').hidden = !u; if (u) { if (!$('dn').value) $('dn').value = u.name; rshow(); }
 }
 let dirty = '';
 const go = (n) => { step = n; [1, 2, 3, 4].forEach((k) => { $('q' + k).hidden = k !== n; }); $('qerr').textContent = ''; $('qh').textContent = ['', 'Log in or sign up', 'Check your email', 'Create your account', 'Your account'][n];
@@ -199,7 +200,7 @@ ask('q2', 'Checking…', async () => { const c = $('qc').value; if (c.length !==
 ask('q3', 'Creating…', async () => { const name = $('qn').value.trim(), m = $('qm').value.replace(/\D/g, '').replace(/^(?:0|91)(?=\d{10}$)/, ''); if (!name) return 'Please add your name.'; if (m.length !== 10) return 'Please add your 10-digit mobile number.'; inside(await store.create({ticket, name, mobile: m, branch: $('qb').value})); });
 $('qc').addEventListener('input', () => { $('qc').value = $('qc').value.replace(/\D/g, '').slice(0, 6); });
 $('qback').onclick = () => go(1); $('qx').onclick = () => dlg.close(); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-$('qout').onclick = () => { keepMe(null); $('rn').value = $('gn').value = $('an').value = $('am').value = ''; ['cf-name', 'cf-last4'].forEach((k) => mem.set(k, '')); $('adone').hidden = true; $('af').hidden = false; dlg.close(); };
+$('qout').onclick = () => { if (store?.live && said()) navigator.serviceWorker?.getRegistration().then(async (g) => { const sub = await g?.pushManager.getSubscription(); await sub?.unsubscribe(); }).catch(() => {}); mem.set('cf-remind', ''); $('dn').value = ''; keepMe(null); $('rn').value = $('gn').value = $('an').value = $('am').value = ''; ['cf-name', 'cf-last4'].forEach((k) => mem.set(k, '')); $('adone').hidden = true; $('af').hidden = false; dlg.close(); };
 document.querySelectorAll('[data-acc]').forEach((b) => b.addEventListener('click', () => login()));
 
 /* ---------- where live reviews, goals and attendance are kept ---------- */
@@ -212,7 +213,7 @@ function apiStore() {
   const call = async (body) => { const r = await fetch(API, {method: 'POST', body: JSON.stringify({...body, token: me?.token || ''})}), d = await r.json(); if (!d.ok) throw new Error(d.error || 'failed'); return d; };
   const pull = async () => { const d = await (await fetch(API + '?t=' + Date.now())).json(); if (Array.isArray(d.reviews)) { live = d.reviews.map(clean); paint(); } if (Array.isArray(d.goals)) { goals = d.goals.map(gclean); gpaint(); } if (d.present) counts(+d.present.Bavdhan || 0, +d.present.Kothrud || 0); };
   const tick = () => { if (!document.hidden) pull().catch(() => {}); }; tick(); setInterval(tick, 20000); document.addEventListener('visibilitychange', tick);
-  return {code: (email) => call({type: 'code', email}), verify: (email, code) => call({type: 'verify', email, code}), create: (d) => call({type: 'create', ...d}), check: () => call({type: 'me'}),
+  return {live: true, remind: (o) => call({type: 'remind', ...o}), code: (email) => call({type: 'code', email}), verify: (email, code) => call({type: 'verify', email, code}), create: (d) => call({type: 'create', ...d}), check: () => call({type: 'me'}),
     photo: async (id) => { const d = await (await fetch(API + '?photo=' + encodeURIComponent(id))).json(); if (!d.ok) throw new Error('photo'); return 'data:image/jpeg;base64,' + d.data; },
     goal: async (g) => { const p = await Promise.all(g.photos.map((b) => b ? b64(b) : '')); const d = await call({type: 'goal', name: g.name, words: g.words, before: p[0], after: p[1]}); pull().catch(() => {}); return d; },
     review: async (r) => { await call({type: 'review', ...r}); await pull().catch(() => {}); }, punch: async (p) => { const d = await call({type: 'attendance', ...p}); pull().catch(() => {}); return d; }};
@@ -249,6 +250,30 @@ $('rf').addEventListener('submit', async (e) => { e.preventDefault(); if (!store
   catch (x) { if (!lost(x)) $('rerr').textContent = 'That did not go through. Check your connection and try again.'; } b.disabled = false; who(); });
 $('rwa').addEventListener('click', (e) => { const m = $('rerr').textContent = rbad(); if (m) { e.preventDefault(); return; } $('rwa').href = wa(`Hi Country Fit! My review for the website:\n${'★'.repeat(rate)}${'☆'.repeat(5 - rate)} (${rate}/5)\n${rtext.value.trim()}\n- ${rname.value.trim()}`); });
 
+/* punch in works only near the studio. The same check runs again in the Google script */
+const PLACES = {Bavdhan: [18.519432, 73.77845], Kothrud: [18.5087174, 73.8227228]}, NEAR = 150;
+const PT = {denied: () => 'Punch in needs your location. Please allow location for this website in your phone’s browser settings, then try again.', place: () => 'We could not find your location. Please turn on location on your phone and try again.', rough: () => 'Your phone gave only a rough location. Please turn on precise location and try again.',
+  far: (b) => `You don’t seem to be at the ${b} studio. Punch in works only when you’re there. If you are inside, step near a window or the entrance and try again.`, other: (b) => `You seem to be at the ${b === 'Bavdhan' ? 'Kothrud' : 'Bavdhan'} studio. Please change the branch and punch in again.`};
+const away = (b, x) => { const k = Math.PI / 180, p = PLACES[b], u = Math.sin((x.lat - p[0]) * k / 2), v = Math.sin((x.lng - p[1]) * k / 2); return 12742000 * Math.asin(Math.sqrt(u * u + Math.cos(x.lat * k) * Math.cos(p[0] * k) * v * v)); };
+const fix = (o) => new Promise((y, n) => navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => y({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}), (e) => n(new Error(e.code === 1 ? 'denied' : 'place')), o) : n(new Error('place')));
+const where = async (b) => { let x; try { x = await fix({enableHighAccuracy: true, timeout: 15000, maximumAge: 0}); } catch (e) { if (e.message === 'denied') throw e; x = await fix({enableHighAccuracy: false, timeout: 10000, maximumAge: 60000}); }
+  const ok = (c) => away(c, x) - Math.min(x.acc, 100) <= NEAR; if (x.acc > 1000) throw new Error('rough'); if (!ok(b)) throw new Error(ok(b === 'Bavdhan' ? 'Kothrud' : 'Bavdhan') ? 'other' : 'far'); return x; };
+
+/* punch-in reminders: phone notifications, sent by the Google script */
+const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+$('mdays').innerHTML = DAY.map((d, i) => `<label class="chip"><input type="checkbox" value="${i + 1}"${i < 6 ? ' checked' : ''}>${d}</label>`).join('');
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const said = () => { try { return JSON.parse(mem.get('cf-remind') || 'null'); } catch { return null; } };
+function rshow() { const r = said(), on = !!r && r.email === me?.email, no = store?.live && !canPush; $('mset').hidden = on || no; $('mgo').hidden = no; $('mgo').textContent = on ? 'Turn off reminders' : 'Turn on reminders';
+  $('mstate').textContent = on ? `Reminders are on: ${new Date('2026-01-01T' + r.time).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})}, ${[...r.days].map((d) => DAY[d - 1]).join(', ')}. You won’t get one if you’ve already punched in.` : no ? (apple ? 'On iPhone, add this website to your Home Screen first: tap Share, then Add to Home Screen. Open it from there, log in and turn on reminders.' : 'This browser can’t show notifications. Please open countryfit.in in Chrome.') : 'We’ll send a notification to this phone if you haven’t punched in yet.'; }
+$('mf2').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('merr'), b = $('mgo'), was = said(); err.textContent = ''; if (!store?.live) { err.textContent = 'This is the preview. Reminders work on countryfit.in.'; return; } b.disabled = true;
+  try { if (was && was.email === me.email) { const reg = await navigator.serviceWorker.getRegistration(), sub = await reg?.pushManager.getSubscription(); await store.remind({off: true, link: sub?.endpoint || ''}); await sub?.unsubscribe(); mem.set('cf-remind', ''); }
+    else { const days = [...document.querySelectorAll('#mdays :checked')].map((x) => x.value).join(''), time = $('mt').value; if (!time || !days) { err.textContent = 'Please choose a time and at least one day.'; return; }
+      b.textContent = 'Turning on…'; if (await Notification.requestPermission() !== 'granted') { err.textContent = 'Notifications are blocked. Please allow them for this website in your browser settings, then try again.'; return; }
+      const {key} = await store.remind({}), reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+      await (await reg.pushManager.getSubscription())?.unsubscribe(); const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: raw}); await store.remind({on: true, time, days, link: sub.endpoint}); mem.set('cf-remind', JSON.stringify({email: me.email, time, days})); } }
+  catch (x) { if (!lost(x)) err.textContent = 'That did not go through. Check your connection and try again.'; } finally { b.disabled = false; rshow(); } });
+
 /* attendance */
 const an = $('an'), am = $('am'), ab = $('ab'), at = $('at'); an.value = mem.get('cf-name'); am.value = mem.get('cf-last4'); if (mem.get('cf-branch')) ab.value = mem.get('cf-branch');
 at.value = +new Date().toLocaleString('en-GB', {timeZone: TZ, hour: '2-digit', hour12: false}) < 14 ? 'Morning' : 'Evening';
@@ -256,10 +281,18 @@ am.addEventListener('input', () => { am.value = am.value.replace(/\D/g, '').slic
 const abad = () => !an.value.trim() ? 'Please add your name.' : am.value.length !== 4 ? 'Please add the last 4 digits of your mobile, so we can tell apart members with the same name.' : '';
 const keep = () => { mem.set('cf-name', an.value.trim()); mem.set('cf-last4', am.value); mem.set('cf-branch', ab.value); };
 $('af').addEventListener('submit', async (e) => { e.preventDefault(); if (!store || !need($('aerr'))) return; const m = $('aerr').textContent = abad(); if (m) return; const b = $('ago'); b.disabled = true; b.textContent = 'Punching in…'; dispatchEvent(new Event('cf:punch'));
-  try { const p = {name: an.value.trim(), last4: am.value, branch: ab.value, batch: at.value}, d = await store.punch(p); keep(); $('atime').textContent = d.time; $('amsg').textContent = d.already ? `${p.name}, you had already punched in for the ${p.batch.toLowerCase()} batch at ${p.branch}.` : `${p.name}, you’re in for the ${p.batch.toLowerCase()} batch at ${p.branch}. Have a great workout!`; $('af').hidden = true; $('adone').hidden = false; $('adone').focus({preventScroll: true}); }
-  catch (x) { if (!lost(x)) $('aerr').textContent = 'That did not go through. Check your connection and try again.'; } b.disabled = false; who(); });
+  try { const p = {name: an.value.trim(), last4: am.value, branch: ab.value, batch: at.value}; if (store.live) { b.textContent = 'Checking your location…'; Object.assign(p, await where(p.branch)); b.textContent = 'Punching in…'; } const d = await store.punch(p); keep(); $('atime').textContent = d.time; $('amsg').textContent = d.already ? `${p.name}, you had already punched in for the ${p.batch.toLowerCase()} batch at ${p.branch}.` : `${p.name}, you’re in for the ${p.batch.toLowerCase()} batch at ${p.branch}. Have a great workout!`; $('af').hidden = true; $('adone').hidden = false; $('adone').focus({preventScroll: true}); }
+  catch (x) { if (PT[x.message]) $('aerr').textContent = PT[x.message](ab.value); else if (!lost(x)) $('aerr').textContent = 'That did not go through. Check your connection and try again.'; } b.disabled = false; who(); });
 $('aagain').onclick = () => { if (!me) an.value = am.value = ''; $('adone').hidden = true; $('af').hidden = false; an.focus(); };
 $('awa').addEventListener('click', (e) => { const m = $('aerr').textContent = abad(); if (m) { e.preventDefault(); return; } keep(); dispatchEvent(new Event('cf:punch')); $('awa').href = wa(`Attendance: ${an.value.trim()} (${am.value})\n${ab.value}, ${at.value} batch\n${nice(Date.now())}, ${clock()}`); });
+
+/* diet form: the same questions as the studio's Google Form, sent to the diet number on WhatsApp */
+const DIET = '919637159812', picked = (n) => [...document.querySelectorAll(`#df [name=${n}]:checked`)].map((x) => x.value).join(', ');
+$('df').addEventListener('submit', (e) => { e.preventDefault(); $('dgo').click(); });
+$('df').addEventListener('change', (e) => { if (e.target.name !== 'med' || !e.target.checked) return; document.querySelectorAll('#df [name=med]').forEach((x) => { if ((e.target.value === 'None') !== (x.value === 'None')) x.checked = false; }); });
+$('dgo').addEventListener('click', (e) => { const v = (id) => $(id).value.trim(); $('derr').textContent = v('dn') ? '' : 'Please add your name.'; if (!v('dn')) { e.preventDefault(); $('dn').focus(); return; }
+  const L = [['Name', v('dn')], ['Age', v('da')], ['Height (cm)', v('dh')], ['Weight (kg)', v('dw')], ['Diet Preference', picked('food')], ['Medical Conditions', picked('med')], ['Allergies', v('dl')], ['Target Weight (kg)', v('dt')], ['Your Membership', picked('plan')], ['Fitness Goal', picked('aim')]];
+  $('dgo').href = `https://wa.me/${DIET}?text=${encodeURIComponent('Hi Country Fit! I would like a diet plan.\n\n' + L.map(([k, x]) => `${k}: ${x || '-'}`).join('\n'))}`; });
 
 /* trial booking */
 $('tf').addEventListener('submit', (e) => { e.preventDefault(); $('fsend').click(); });

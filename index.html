@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://countryfit.in/"><meta property="og:site_name" content="Country Fit">
 <meta property="og:title" content="Country Fit | Women’s Fitness Studio in Bavdhan and Kothrud, Pune"><meta property="og:description" content="Zumba, aerobics, core, yoga, functional and weight training in Pune. Book a trial class.">
 <meta property="og:image" content="https://countryfit.in/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/logo-mark.png"><link rel="apple-touch-icon" href="img/touch-icon.png">
+<link rel="icon" href="img/logo-mark.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="img/touch-icon.png">
 <style>
 @font-face{font-family:"Saira Condensed";font-weight:600;src:url(fonts/saira-600.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Saira Condensed";font-weight:700;src:url(fonts/saira-700.woff2) format("woff2");font-display:swap}
@@ -38,6 +38,7 @@ main,header,footer{position:relative;z-index:1}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
 input,select,textarea{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;border:1px solid #ffffff3d;background:#0a0e09;color:#fff;width:100%;border-radius:0}textarea{padding:12px 14px;resize:vertical}
 .form{display:grid;gap:16px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:560px){.three{grid-template-columns:minmax(0,1fr)}}
 .err{color:#ff9d8f;font-size:15px;margin:0}.err:empty,.ok:empty{display:none}.ok{color:var(--g);font-weight:600;margin:0}.small{font-size:14px;color:var(--mute);margin:0}
 @media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split .stage{order:-1;height:min(68vw,340px)}}@media(max-width:440px){.two{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -51,7 +52,7 @@ input,select,textarea{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;
 .bar{display:flex;align-items:center;gap:16px;padding:8px max(4vw,16px)}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none}.logo img{height:60px;width:auto;transform:translateY(-8%)}
 .logo b{display:block;font:800 30px/1 var(--disp);white-space:nowrap}.logo b span{color:var(--g)}.logo small{display:block;font-size:13px;color:var(--g);margin-top:3px;white-space:nowrap}
-.nav{display:flex;margin-left:auto}.nav a{padding:12px 5px;text-decoration:none;font-weight:600;font-size:14.5px;color:#dbe3d6;white-space:nowrap}.nav a:hover{color:var(--g)}
+.nav{display:flex;margin-left:auto}.nav a{padding:12px 4px;text-decoration:none;font-weight:600;font-size:14px;color:#dbe3d6;white-space:nowrap}.nav a:hover{color:var(--g)}
 .top .btn{min-height:44px;padding:0 18px;font-size:18px;white-space:nowrap}
 .menu{display:none;width:46px;height:44px;border:1px solid #ffffff3d;background:none;color:#fff;cursor:pointer;place-items:center}
 .acc{flex:none;width:46px;height:44px;border:1px solid #ffffff3d;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;font:800 22px/1 var(--disp)}.acc:hover{border-color:var(--g);color:var(--g)}.acc.in{background:var(--g);border-color:var(--g);color:#0a0d08}.navacc{display:none}
@@ -60,7 +61,7 @@ input,select,textarea{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;
 </style>
 <header class="top"><div class="bar">
   <a class="logo" href="#home" aria-label="Country Fit home"><img src="img/logo-mark.png" alt="" width="50" height="60"><span><b>COUNTRY <span>FIT</span></b><small>Move strong, live long</small></span></a>
-  <nav class="nav" id="nav" aria-label="Main"><a href="#classes">Classes</a><a href="#team">Team</a><a href="#achievements">Achievements</a><a href="#memories">Memories</a><a href="#festives">Festives</a><a href="#trekking">Trekking</a><a href="#corporate">Corporate</a><a href="#attendance">Attendance</a><a href="#reviews">Reviews</a><a href="#branches">Branches</a><button class="navacc" data-acc></button></nav>
+  <nav class="nav" id="nav" aria-label="Main"><a href="#classes">Classes</a><a href="#team">Team</a><a href="#achievements">Achievements</a><a href="#memories">Memories</a><a href="#festives">Festives</a><a href="#trekking">Trekking</a><a href="#corporate">Corporate</a><a href="#attendance">Attendance</a><a href="#diet">Diet</a><a href="#reviews">Reviews</a><a href="#branches">Branches</a><button class="navacc" data-acc></button></nav>
   <a class="btn" href="#trial">Book a Trial</a>
   <button class="acc" id="acc" data-acc aria-label="Log in or create an account"></button>
   <button class="menu" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 1.5h22M0 8h22M0 14.5h22" stroke="currentColor" stroke-width="2.4"/></svg></button>
@@ -267,6 +268,7 @@ input,select,textarea{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;
 
 <style>
 .att .now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px;text-align:center}.att .now b{display:block;font:800 64px/1 var(--disp);color:var(--g)}
+.remind{border-top:1px solid var(--line);margin-top:28px;padding-top:26px}.remind h3{margin:0}.remind input{color-scheme:dark}.days{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{position:relative;display:grid;place-items:center;min-width:48px;min-height:46px;padding:0 14px;border:1px solid #ffffff3d;background:#0a0e09;cursor:pointer;font-weight:600;font-size:15px}.chip input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.chip:has(:checked){background:var(--g);border-color:var(--g);color:#0a0d08}.chip:focus-within{outline:3px solid var(--g);outline-offset:2px}
 .punch{min-height:72px;font-size:30px}.donebox{display:grid;gap:8px;justify-items:start}.donebox b{font:800 clamp(44px,5vw,64px)/1 var(--disp);color:var(--g)}
 </style>
 <section class="att band" id="attendance"><div class="wrap split">
@@ -276,7 +278,7 @@ input,select,textarea{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;
   </div>
   <div>
     <h2>Punch in <span class="hl">your presence</span></h2>
-    <p class="lead">Reached the studio? Mark your attendance here before you warm up.</p>
+    <p class="lead">Reached the studio? Mark your attendance here before you warm up. It works only at the Bavdhan and Kothrud studios.</p>
     <div class="panel">
       <form class="form" id="af" novalidate>
         <p class="asme" data-asme hidden></p>
@@ -284,9 +286,17 @@ input,select,textarea{font:16px Inter,sans-serif;min-height:50px;padding:0 14px;
         <div class="two"><label for="ab">Branch<select id="ab"><option>Bavdhan</option><option>Kothrud</option></select></label><label for="at">Batch<select id="at"><option>Morning</option><option>Evening</option></select></label></div>
         <p class="err" id="aerr" role="alert"></p>
         <button class="btn punch" id="ago">Punch in</button><a class="btn punch" id="awa" href="#attendance" hidden>Punch in on WhatsApp</a>
-        <p class="small">Your name and time go only to the studio. The page shows just the number of people in.</p>
+        <p class="small">Your name and time go only to the studio. The page shows just the number of people in. Your location is only used to check you’re at the studio, and it isn’t saved.</p>
       </form>
       <div class="donebox" id="adone" tabindex="-1" hidden><b id="atime"></b><p class="lead" id="amsg" style="margin:0"></p><button class="btn ghost" id="aagain">Punch in someone else</button></div>
+      <form class="form remind" id="mf2" hidden novalidate>
+        <h3>Remind me to punch in</h3>
+        <p class="small" id="mstate"></p>
+        <div id="mset" class="form"><label for="mt">Remind me at<input type="time" id="mt" value="06:30"></label>
+        <fieldset><legend>On these days</legend><div class="days" id="mdays"></div></fieldset></div>
+        <p class="err" id="merr" role="alert"></p>
+        <button class="btn ghost" id="mgo">Turn on reminders</button>
+      </form>
     </div>
   </div>
 </div></section>
@@ -316,6 +326,22 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:600;font-size:15px;paddi
   </div>
   <div class="rh"><h3>What members say</h3><div class="arrows"><button class="btn ghost" id="rp" aria-label="Previous reviews">←</button><button class="btn ghost" id="rx" aria-label="More reviews">→</button></div></div>
   <div class="reel" id="reel" tabindex="0" aria-label="Member reviews"></div>
+</div></section>
+
+<section class="band" id="diet"><div class="wrap">
+  <h2>Get your <span class="hl">diet plan</span></h2><p class="lead">Fill in your details and send them to us on WhatsApp. We’ll use them to prepare your diet plan.</p>
+  <form class="panel form" id="df" novalidate>
+    <div class="two"><label for="dn">Name<input id="dn" autocomplete="name" maxlength="60"></label><label for="da">Age<input id="da" inputmode="numeric" maxlength="3"></label></div>
+    <div class="three"><label for="dh">Height (cm)<input id="dh" inputmode="decimal" maxlength="5"></label><label for="dw">Weight (kg)<input id="dw" inputmode="decimal" maxlength="5"></label><label for="dt">Target weight (kg)<input id="dt" inputmode="decimal" maxlength="5"></label></div>
+    <fieldset><legend>Diet preference</legend><div class="days"><label class="chip"><input type="checkbox" name="food" value="Vegan">Vegan</label><label class="chip"><input type="checkbox" name="food" value="Vegetarian">Vegetarian</label><label class="chip"><input type="checkbox" name="food" value="Eggetarian">Eggetarian</label><label class="chip"><input type="checkbox" name="food" value="Non-Vegetarian">Non-Vegetarian</label></div></fieldset>
+    <fieldset><legend>Medical conditions</legend><div class="days"><label class="chip"><input type="checkbox" name="med" value="Thyroid">Thyroid</label><label class="chip"><input type="checkbox" name="med" value="Diabetes">Diabetes</label><label class="chip"><input type="checkbox" name="med" value="PCOD/PCOS">PCOD/PCOS</label><label class="chip"><input type="checkbox" name="med" value="Physical Ailment">Physical Ailment</label><label class="chip"><input type="checkbox" name="med" value="Asthma">Asthma</label><label class="chip"><input type="checkbox" name="med" value="Other">Other</label><label class="chip"><input type="checkbox" name="med" value="None">None</label></div></fieldset>
+    <label for="dl">Allergies<input id="dl" maxlength="200"></label>
+    <fieldset><legend>Your membership</legend><div class="days"><label class="chip"><input type="radio" name="plan" value="1 Month">1 Month</label><label class="chip"><input type="radio" name="plan" value="2 Months">2 Months</label><label class="chip"><input type="radio" name="plan" value="3 Months">3 Months</label><label class="chip"><input type="radio" name="plan" value="6 Months">6 Months</label><label class="chip"><input type="radio" name="plan" value="12 Months">12 Months</label></div></fieldset>
+    <fieldset><legend>Fitness goal</legend><div class="days"><label class="chip"><input type="checkbox" name="aim" value="Fat Loss">Fat Loss</label><label class="chip"><input type="checkbox" name="aim" value="Muscle Gain">Muscle Gain</label><label class="chip"><input type="checkbox" name="aim" value="Muscle Toning">Muscle Toning</label><label class="chip"><input type="checkbox" name="aim" value="Endurance">Endurance</label><label class="chip"><input type="checkbox" name="aim" value="Strength">Strength</label><label class="chip"><input type="checkbox" name="aim" value="Overall Health">Overall Health</label></div></fieldset>
+    <p class="err" id="derr" role="alert"></p>
+    <a class="btn" id="dgo" href="https://wa.me/919637159812" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <p class="small">WhatsApp opens with your answers ready. Tap send there to share them. Your answers are not saved on this website.</p>
+  </form>
 </div></section>
 
 <style>
@@ -373,7 +399,7 @@ footer a{display:inline-block;padding:8px 0;text-decoration:none;color:#e8eee4;m
 </div></footer>
 <a class="fab" href="https://wa.me/917709507570" aria-label="Chat on WhatsApp"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3c.2.2 2.2 3.4 5.4 4.7 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5s.3-1.3.2-1.5-.3-.2-.6-.4Z"/></svg></a>
 
-<script src="app.js?v=1228b"></script>
+<script src="app.js?v=1228c"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module" src="scene.js?v=1228"></script>
 </body>
