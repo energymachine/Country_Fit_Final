@@ -185,16 +185,33 @@ function who() {
   if (u) { $('rn').value = $('gn').value = $('an').value = u.name; $('am').value = u.last4; if (dirty !== u.email) { $('ab').value = u.branch; dirty = u.email; } }
   if (on) { $('rgo').textContent = u ? 'Post my review' : 'Log in to post'; $('ggo').textContent = u ? 'Share my transformation' : 'Log in to share'; $('ago').textContent = u ? 'Punch in' : 'Log in to punch in'; $('aagain').textContent = 'Back'; }
   $('mf2').hidden = !u; if (u) { if (!$('dn').value) $('dn').value = u.name; rshow(); }
+  shut(); pshow();
 }
-let dirty = '';
+let dirty = '', prog = null;
+/* no punch in on Saturday and Sunday, by Pune time */
+function shut() {
+  const w = [0, 6].includes(new Date(today() + 'T00:00:00Z').getUTCDay()), h = $('hgo'), late = 'Punch in opens Monday'; $('aoff').hidden = !w;
+  ['ago', 'awa', 'hgo'].forEach((id) => $(id).classList.toggle('off', w)); h.textContent = w ? 'Opens Monday' : 'Punch in'; if (w) { h.removeAttribute('href'); h.setAttribute('aria-disabled', 'true'); } else { h.href = '#attendance'; h.removeAttribute('aria-disabled'); }
+  const b = $('ago'); if (w) { b.disabled = true; b.textContent = late; b.dataset.shut = 1; $('awa').hidden = true; if (!store) b.hidden = false; } else if (b.dataset.shut) { delete b.dataset.shut; b.disabled = false; mode(); }
+}
+/* days this month, consistent months in a row and rewards. Shown once the studio's script sends them */
+function pshow() {
+  const p = me && prog; $('prog').hidden = !p; if (!p) return;
+  const [y, m, d] = p.today.split('-').map(Number), name = (k) => new Date(Date.UTC(y, m - 1 + k, 1)).toLocaleDateString('en-IN', {timeZone: 'UTC', month: 'long'}), left = p.need - p.days, end = new Date(Date.UTC(y, m, 0)).getUTCDate(), n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
+  let free = 0; for (let i = p.here ? d + 1 : d; i <= end; i++) if (new Date(Date.UTC(y, m - 1, i)).getUTCDay() % 6) free++;
+  $('pn').textContent = p.days; $('pof').textContent = `of ${n(p.need, 'day')} in ${name(0)}`; $('pb').style.width = Math.min(100, p.days / p.need * 100) + '%';
+  $('pmsg').textContent = left <= 0 ? `You did it! ${name(0)} is a consistent month.` : left <= free ? `${left <= 5 ? 'Just ' : ''}${n(left, 'more day')} to make ${name(0)} count. There ${free === 1 ? 'is 1 weekday' : `are ${free} weekdays`} left.` : `There aren’t enough weekdays left for ${name(0)} to count, but every workout still does. ${name(1)} is a fresh start!`;
+  const next = p.rewards.find((r) => r[0] > p.streak); $('plist').replaceChildren(...p.rewards.map((r) => { const li = document.createElement('li'), got = r[0] <= p.streak, t = [['b', n(r[0], 'month')], ['span', r[1]], ['i', got ? '✓ Earned' : r === next ? `${n(r[0] - p.streak, 'month')} to go` : '']]; li.className = got ? 'got' : r === next ? 'next' : ''; li.append(...t.map(([k, x]) => { const e = document.createElement(k); e.textContent = x; return e; })); return li; }));
+  $('prule').textContent = `A consistent month is ${p.need} days or more, Monday to Friday. Two punch ins on one day count as one. If a month falls short, the count starts again.`;
+}
 const go = (n) => { step = n; if (n === 1 || n === 3) { $('q' + n).prepend($('qd')); $('qd').hidden = n === 1 && !fresh; } $('qsend').textContent = fresh ? 'Create account' : 'Log in'; $('qswap').firstElementChild.textContent = fresh ? 'Already have an account?' : 'New here?'; $('qmode').textContent = fresh ? 'Log in' : 'Create account'; [1, 2, 3, 4].forEach((k) => { $('q' + k).hidden = k !== n; }); $('qerr').textContent = ''; $('qh').textContent = ['', fresh ? 'Create account' : 'Log in', 'Check your email', 'Create your account', 'Your account'][n];
   $('qp').textContent = n === 1 ? fresh ? 'We’ll email you a code to confirm it’s you. There is no password to remember.' : 'Enter your email and we’ll send you a code. There is no password to remember.' : n === 2 ? `We sent a code to ${mail}. It works for 10 minutes. If you can’t see it, look in spam.` : n === 3 ? 'There is no account with this email yet. Add your details to create one.' : `${me?.name}, ${me?.email}, ${me?.branch}`; $(['', fresh ? 'qn' : 'qe', 'qc', 'qn', 'qout'][n]).focus(); };
 const login = (then, isNew = false) => { after = then || null; fresh = isNew; if (!dlg.open) dlg.showModal(); go(me ? 4 : 1); };
 const need = (err) => { if (me) return true; login(() => { err.textContent = ''; }); return false; };
 const lost = (e) => { if (e?.message !== 'login') return false; keepMe(null); login(); $('qerr').textContent = 'Please log in again.'; return true; };
 /* the answer can arrive after a log out, or after someone else logs in: only use it for the login that asked */
-const recheck = () => { const t = me; if (t) store.check().then((d) => { if (d.user && me === t) keepMe({...me, ...d.user}); }).catch((e) => { if (e.message === 'login' && me === t) keepMe(null); }); };
-const inside = (d) => { keepMe({name: d.user.name, email: d.user.email, last4: d.user.last4, branch: d.user.branch, token: d.token || ''}); dlg.close(); after?.(); after = null; };
+const recheck = () => { const t = me; if (t) store.check().then((d) => { if (d.user && me === t) prog = d.progress || null; if (d.user && me === t) keepMe({...me, ...d.user}); }).catch((e) => { if (e.message === 'login' && me === t) keepMe(null); }); };
+const inside = (d) => { prog = d.progress || null; keepMe({name: d.user.name, email: d.user.email, last4: d.user.last4, branch: d.user.branch, token: d.token || ''}); dlg.close(); after?.(); after = null; };
 const ask = (id, busy, f) => $(id).addEventListener('submit', async (e) => { e.preventDefault(); const b = $(id).querySelector('.btn'), t = b.textContent; if (b.disabled) return; $('qerr').textContent = ''; b.disabled = true; b.textContent = busy;
   try { const m = await f(); if (m) $('qerr').textContent = m; } catch (x) { $('qerr').textContent = QT[x.message] || 'That did not go through. Check your connection and try again.'; } b.disabled = false; b.textContent = t; });
 const details = () => { const name = $('qn').value.trim(), m = $('qm').value.replace(/\D/g, '').replace(/^(?:0|91)(?=\d{10}$)/, ''); return !name ? 'Please add your name.' : m.length !== 10 ? 'Please add your 10-digit mobile number.' : {name, mobile: m, branch: $('qb').value}; };
@@ -223,7 +240,7 @@ function apiStore() {
   return {live: true, remind: (o) => call({type: 'remind', ...o}), code: (email) => call({type: 'code', email}), verify: (email, code) => call({type: 'verify', email, code}), create: (d) => call({type: 'create', ...d}), check: () => call({type: 'me'}),
     photo: async (id) => { const d = await (await fetch(API + '?photo=' + encodeURIComponent(id))).json(); if (!d.ok) throw new Error('photo'); return 'data:image/jpeg;base64,' + d.data; },
     goal: async (g) => { const p = await Promise.all(g.photos.map((b) => b ? b64(b) : '')); const d = await call({type: 'goal', name: g.name, words: g.words, before: p[0], after: p[1]}); pull().catch(() => {}); return d; },
-    review: async (r) => { await call({type: 'review', ...r}); await pull().catch(() => {}); }, punch: async (p) => { const d = await call({type: 'attendance', ...p}); pull().catch(() => {}); return d; }};
+    review: async (r) => { await call({type: 'review', ...r}); await pull().catch(() => {}); }, punch: async (p) => { const d = await call({type: 'attendance', ...p}); if (d.progress) prog = d.progress; pull().catch(() => {}); return d; }};
 }
 function dbStore(db, assets) {
   db.collection('reviews').orderBy('at', 'desc').limit(60).onSnapshot((s) => { live = s.docs.map((d) => clean({...d.data(), id: d.id, date: nice(d.data().at)})); paint(); }, () => {});
@@ -257,7 +274,7 @@ $('rwa').addEventListener('click', (e) => { const m = $('rerr').textContent = rb
 
 /* punch in works only near the studio. The same check runs again in the Google script */
 const PLACES = {Bavdhan: [18.519432, 73.77845], Kothrud: [18.5087174, 73.8227228]}, NEAR = 150;
-const PT = {denied: () => 'Punch in needs your location. Please allow location for this website in your phone’s browser settings, then try again.', place: () => 'We could not find your location. Please turn on location on your phone and try again.', rough: () => 'Your phone gave only a rough location. Please turn on precise location and try again.',
+const PT = {weekend: () => 'Punch in is closed on Saturday and Sunday. See you on Monday!', denied: () => 'Punch in needs your location. Please allow location for this website in your phone’s browser settings, then try again.', place: () => 'We could not find your location. Please turn on location on your phone and try again.', rough: () => 'Your phone gave only a rough location. Please turn on precise location and try again.',
   far: (b) => `You don’t seem to be at the ${b} studio. Punch in works only when you’re there. If you are inside, step near a window or the entrance and try again.`, other: (b) => `You seem to be at the ${b === 'Bavdhan' ? 'Kothrud' : 'Bavdhan'} studio. Please change the branch and punch in again.`};
 const away = (b, x) => { const k = Math.PI / 180, p = PLACES[b], u = Math.sin((x.lat - p[0]) * k / 2), v = Math.sin((x.lng - p[1]) * k / 2); return 12742000 * Math.asin(Math.sqrt(u * u + Math.cos(x.lat * k) * Math.cos(p[0] * k) * v * v)); };
 const fix = (o) => new Promise((y, n) => navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => y({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}), (e) => n(new Error(e.code === 1 ? 'denied' : 'place')), o) : n(new Error('place')));
@@ -266,11 +283,11 @@ const where = async (b) => { let x; try { x = await fix({enableHighAccuracy: tru
 
 /* punch-in reminders: phone notifications, sent by the Google script */
 const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-$('mdays').innerHTML = DAY.map((d, i) => `<label class="chip"><input type="checkbox" value="${i + 1}"${i < 6 ? ' checked' : ''}>${d}</label>`).join('');
+$('mdays').innerHTML = DAY.slice(0, 5).map((d, i) => `<label class="chip"><input type="checkbox" value="${i + 1}" checked>${d}</label>`).join('');
 const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const said = () => { try { return JSON.parse(mem.get('cf-remind') || 'null'); } catch { return null; } };
 function rshow() { const r = said(), on = !!r && r.email === me?.email, no = store?.live && !canPush; $('mset').hidden = on || no; $('mgo').hidden = no; $('mgo').textContent = on ? 'Turn off reminders' : 'Turn on reminders';
-  $('mstate').textContent = on ? `Reminders are on: ${new Date('2026-01-01T' + r.time).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})}, ${[...r.days].map((d) => DAY[d - 1]).join(', ')}. You won’t get one if you’ve already punched in.` : no ? (apple ? 'On iPhone, add this website to your Home Screen first: tap Share, then Add to Home Screen. Open it from there, log in and turn on reminders.' : 'This browser can’t show notifications. Please open countryfit.in in Chrome.') : 'We’ll send a notification to this phone if you haven’t punched in yet.'; }
+  $('mstate').textContent = on ? `Reminders are on: ${new Date('2026-01-01T' + r.time).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})}, ${[...r.days].filter((d) => d < 6).map((d) => DAY[d - 1]).join(', ')}. You won’t get one if you’ve already punched in.` : no ? (apple ? 'On iPhone, add this website to your Home Screen first: tap Share, then Add to Home Screen. Open it from there, log in and turn on reminders.' : 'This browser can’t show notifications. Please open countryfit.in in Chrome.') : 'We’ll send a notification to this phone if you haven’t punched in yet.'; }
 $('mf2').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('merr'), b = $('mgo'), was = said(); err.textContent = ''; if (!store?.live) { err.textContent = 'This is the preview. Reminders work on countryfit.in.'; return; } b.disabled = true;
   try { if (was && was.email === me.email) { const reg = await navigator.serviceWorker.getRegistration(), sub = await reg?.pushManager.getSubscription(); await store.remind({off: true, link: sub?.endpoint || ''}); await sub?.unsubscribe(); mem.set('cf-remind', ''); }
     else { const days = [...document.querySelectorAll('#mdays :checked')].map((x) => x.value).join(''), time = $('mt').value; if (!time || !days) { err.textContent = 'Please choose a time and at least one day.'; return; }
@@ -305,6 +322,6 @@ $('fsend').addEventListener('click', (e) => { const n = $('fn').value.trim(); $(
 $('yr').textContent = new Date().getFullYear();
 
 /* ---------- start: keep this last, it uses everything above ---------- */
-if (API) store = apiStore(); mode(); if (store) recheck();
+if (API) store = apiStore(); mode(); if (store) recheck(); setInterval(shut, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) shut(); });
 if (!API && window.claude?.use) Promise.all([window.claude.use('db'), window.claude.use('assets').catch(() => null)]).then(([db, assets]) => { if (db) { store = dbStore(db, assets); mode(); recheck(); } }).catch(() => {});
 }
