@@ -2,7 +2,7 @@
 {
 /* SETTING: paste the Google Apps Script web app URL (ends in /exec) between the quotes.
    It turns on live reviews and attendance on countryfit.in. While empty, both go by WhatsApp there. */
-const API = "";
+const API = "https://script.google.com/macros/s/AKfycbxBNjOIT4kEYL9jE-U7HlSXsoaCTcWvNsBHuMh7n6swYkFynP83JsLttIekWBB5Mqf78w/exec";
 const WA = '917709507570';
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
