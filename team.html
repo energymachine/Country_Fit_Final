@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance | Country Fit team</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#080a08">
+<link rel="icon" href="img/logo-mark.png">
+<style>
+@font-face{font-family:"Saira Condensed";font-weight:700;src:url(fonts/saira-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Saira Condensed";font-weight:800;src:url(fonts/saira-800.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:600 700;src:url(fonts/inter-600.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--g:#8ee04c;--mute:#aab5a5;--line:#ffffff24;--disp:"Saira Condensed",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#080a08;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:var(--disp);text-transform:uppercase;font-weight:800;line-height:1;margin:0}h1{font-size:40px}h2{font-size:32px;padding-right:48px;overflow-wrap:anywhere}p{margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:8px max(4vw,16px);border-bottom:1px solid var(--line)}.top img{height:50px;width:auto}.top b{font:800 26px/1 var(--disp);margin-right:auto}.top b span,.g{color:var(--g)}
+main{max-width:1100px;margin:auto;padding:28px max(4vw,16px) 80px;display:grid;gap:22px}
+.btn{min-height:50px;padding:0 24px;border:0;background:var(--g);color:#0a0d08;font:800 20px var(--disp);text-transform:uppercase;letter-spacing:.4px;cursor:pointer}.btn.line{background:none;color:#fff;border:2px solid #ffffff80;min-height:44px;padding:0 16px;font-size:18px}.btn[disabled]{opacity:.6;cursor:wait}
+.link{border:0;background:none;color:var(--g);font:600 15px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:10px 0;justify-self:start}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}input,select{font:16px Inter,sans-serif;min-height:48px;padding:0 12px;border:1px solid #ffffff3d;background:#0a0e09;color:#fff;width:100%;border-radius:0}
+.log{max-width:440px;width:100%;margin:5vh auto 0;display:grid;gap:18px}.log form{display:grid;gap:16px}#code{font:800 36px var(--disp);letter-spacing:.3em;text-align:center;min-height:64px}
+.err{color:#ff9d8f}.err:empty{display:none}.mute{color:var(--mute);font-size:15px}
+.head{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tabs button{border:1px solid var(--line);background:#121710;color:#fff;padding:14px 12px;text-align:left;cursor:pointer;font:600 15px/1.3 Inter,sans-serif}.tabs b{display:block;font:800 38px/1 var(--disp);margin-bottom:4px}.tabs [aria-pressed=true]{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.tabs [aria-pressed=true] b{color:var(--g)}
+.find{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:minmax(0,1fr) 120px 200px 130px;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0;min-height:68px}
+.who{border:0;background:none;color:#fff;text-align:left;font:600 17px/1.3 Inter,sans-serif;cursor:pointer;padding:6px 0;overflow-wrap:anywhere}.who:hover{color:var(--g)}.who small,.last small{display:block;font:400 14px/1.4 Inter,sans-serif;color:var(--mute)}
+.n b{font:800 28px/1 var(--disp)}.n{color:var(--mute);font-size:14px}.late{color:#ffc46b}
+.wa{display:grid;place-items:center;min-height:44px;border:2px solid var(--g);color:var(--g);text-decoration:none;font:700 18px var(--disp);text-transform:uppercase}.wa:hover{background:var(--g);color:#0a0d08}
+@media(max-width:760px){.find{grid-template-columns:repeat(2,minmax(0,1fr))}.find label:first-child{grid-column:1/-1}li{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0}.n{text-align:right}.wa{padding:0 16px}.tabs{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{padding:12px 10px;font-size:14px}h1{font-size:34px}}
+dialog{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);background:#121710;color:#fff;padding:24px}dialog::backdrop{background:#000c}
+.x{position:absolute;right:10px;top:10px;width:46px;height:46px;border:0;background:none;color:#fff;font-size:22px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:18px 0}.cal span{display:grid;place-items:center;aspect-ratio:1;font-size:15px;color:var(--mute);background:#0a0e09}.cal .h{aspect-ratio:auto;background:none;font-size:13px}.cal .on{background:var(--g);color:#0a0d08;font-weight:700}.cal .now{outline:1px solid #fff}
+#dlist{border:0}#dlist li{display:flex;justify-content:space-between;min-height:0;padding:8px 0;border:0;border-top:1px solid var(--line);font-size:15px}
+</style>
+</head>
+<body>
+<header class="top"><a href="/" aria-label="Country Fit website"><img src="img/logo-mark.png" alt="" width="42" height="50"></a><b>COUNTRY <span>FIT</span></b><button class="btn line" id="out" hidden>Log out</button></header>
+<main>
+<section class="log" id="log" hidden>
+  <h1>Team log in</h1><p class="mute" id="lp"></p>
+  <form id="f1" novalidate><label for="mail">Your email<input id="mail" type="email" autocomplete="email" maxlength="100"></label><button class="btn">Send me a code</button></form>
+  <form id="f2" novalidate hidden><label for="code">6-digit code<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><button class="btn">Log in</button><button type="button" class="link" id="back">Use a different email</button></form>
+  <p class="err" id="lerr" role="alert"></p>
+</section>
+<p id="wait" class="mute" role="status">Loading attendance…</p>
+<section id="app" hidden style="display:grid;gap:22px">
+  <div class="head"><h1>Attendance</h1><p class="mute" id="upd"></p></div>
+  <div class="tabs" id="tabs"><button data-v="all"><b id="nAll"></b>All clients</button><button data-v="today"><b id="nToday"></b>Came today</button><button data-v="away"><b id="nAway"></b>Not in for 7 days or more</button><button data-v="win"><b id="nWin"></b>Earned a reward</button></div>
+  <div class="find"><label for="q">Find a client<input id="q" type="search" placeholder="Name or mobile"></label><label for="mon">Month<select id="mon"></select></label><label for="br">Branch<select id="br"><option value="">Both</option><option>Bavdhan</option><option>Kothrud</option></select></label></div>
+  <p class="err" id="aerr" role="alert"></p>
+  <p class="mute" id="note"></p>
+  <ul id="list"></ul>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dn"><button class="x" id="dx" aria-label="Close">✕</button><h2 id="dn"></h2><p class="mute" id="ds" style="margin-top:8px"></p><div class="cal" id="cal"></div><ul id="dlist"></ul></dialog>
+<script>
+{
+const API = "https://script.google.com/macros/s/AKfycbxBNjOIT4kEYL9jE-U7HlSXsoaCTcWvNsBHuMh7n6swYkFynP83JsLttIekWBB5Mqf78w/exec", $ = (i) => document.getElementById(i);
+const mem = {get: () => { try { return localStorage.getItem('cf-team') || ''; } catch { return ''; } }, set: (v) => { try { v ? localStorage.setItem('cf-team', v) : localStorage.removeItem('cf-team'); } catch {} }};
+let token = mem.get(), mail = '', data = null, view = 'all', turn = 0;
+const T = {code: 'That code is not right. Please check it and try again.', expired: 'That code has expired. Please ask for a new one.', busy: 'Too many tries just now. Please wait a while and try again.', email: 'Please check your email address.', team: 'This email is not on the team list. Ask Krishna to add it, or log in with the studio email.', login: 'Please log in again.'};
+const say = (x) => T[x.message] || 'That did not go through. Check your connection and try again.';
+const call = async (o) => { const d = await (await fetch(API, {method: 'POST', body: JSON.stringify(o)})).json(); if (!d.ok) throw new Error(d.error || 'server'); return d; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const at = (s) => new Date(s + 'T00:00:00Z'), day = (s) => at(s).toLocaleDateString('en-IN', {timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short'}), gap = (s) => Math.round((at(data.today) - at(s)) / 864e5);
+const joined = (s) => { const m = /^(\d{1,2}) (\w{3})\w* (\d{4})$/.exec(s || ''), k = m ? 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 : -1; return k >= 0 ? `${m[3]}-${String(k + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+const ago = (n) => n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`, days = (c) => new Set(c.visits.map((v) => v[0])).size;
+const since = (c) => c.last ? gap(c.last) : joined(c.joined) ? gap(joined(c.joined)) : 0, away = (c) => !c.off && since(c) >= 7;
+
+function step(n, err = '') { token = ''; mem.set(''); data = null; $('app').hidden = $('wait').hidden = $('out').hidden = true; if ($('dlg').open) $('dlg').close(); $('log').hidden = false; $('f1').hidden = n !== 1; $('f2').hidden = n !== 2; $('lerr').textContent = err;
+  $('lp').textContent = n === 1 ? 'This page is only for the Country Fit team. We’ll email you a code.' : `We sent a code to ${mail}. It works for 10 minutes. If you can’t see it, look in spam.`; $(n === 1 ? 'mail' : 'code').focus(); }
+const form = (id, busy, f) => $(id).addEventListener('submit', async (e) => { e.preventDefault(); const b = $(id).querySelector('.btn'), t = b.textContent; if (b.disabled) return; $('lerr').textContent = ''; b.disabled = true; b.textContent = busy; try { await f(); } catch (x) { $('lerr').textContent = say(x); } b.disabled = false; b.textContent = t; });
+form('f1', 'Sending…', async () => { mail = $('mail').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) throw new Error('email'); await call({type: 'code', email: mail}); $('code').value = ''; step(2); });
+form('f2', 'Checking…', async () => { const d = await call({type: 'verify', team: true, email: mail, code: $('code').value.trim()}); if (!d.token) throw new Error('team'); token = d.token; mem.set(token); $('log').hidden = true; await load(); });
+$('back').onclick = () => step(1); $('out').onclick = () => { turn++; step(1); };
+
+async function load(month) {
+  const n = ++turn; $('aerr').textContent = ''; if (!data) $('wait').hidden = false; else $('upd').textContent = 'Loading…';
+  try { const d = await call({type: 'team', token, month}); if (n !== turn) return; data = d; months(); $('wait').hidden = true; $('app').hidden = $('out').hidden = false; $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'}); draw(); }
+  catch (x) { if (n !== turn) return; if (x.message === 'login') return step(1, T.login); $('wait').hidden = true; $('app').hidden = $('out').hidden = false; $('upd').textContent = ''; $('aerr').textContent = say(x); if (data) $('mon').value = data.month; }
+}
+function months() { const [y, m] = data.today.split('-').map(Number); $('mon').replaceChildren(...Array.from({length: 12}, (_, i) => { const d = new Date(Date.UTC(y, m - 1 - i, 1)), o = el('option', '', d.toLocaleDateString('en-IN', {timeZone: 'UTC', month: 'long', year: 'numeric'})); o.value = d.toISOString().slice(0, 7); return o; })); $('mon').value = data.month; }
+function draw() {
+  if (!data) return; const br = $('br').value, q = $('q').value.trim().toLowerCase(), list = data.clients.filter((c) => !br || c.branch === br || c.visits.some((v) => v[2] === br));
+  const sets = {all: list.filter((c) => !c.off || c.visits.length), today: list.filter((c) => c.last === data.today), away: list.filter(away), win: list.filter((c) => !c.off && c.streak > 0)};
+  $('nAll').textContent = sets.all.length; $('nToday').textContent = sets.today.length; $('nAway').textContent = sets.away.length; $('nWin').textContent = sets.win.length;
+  $('tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
+  const by = (a, b) => a.name.localeCompare(b.name), show = sets[view].filter((c) => !q || c.name.toLowerCase().includes(q) || (c.mobile || c.last4 || '').includes(q)).sort((a, b) => view === 'away' ? since(b) - since(a) || by(a, b) : view === 'win' ? b.streak - a.streak || by(a, b) : view === 'all' ? days(b) - days(a) || by(a, b) : by(a, b));
+  const mn = $('mon').selectedOptions[0].textContent;
+  $('note').textContent = show.length ? (view === 'away' ? 'Longest away first. The WhatsApp button opens a ready message for you to check and send.' : view === 'win' ? `Consistent months in a row, with ${data.need} days or more in each. The latest reward earned is shown.` : 'Tap a name to see every visit.') : q ? 'No client matches that.' : view === 'today' ? 'Nobody has punched in yet today.' : view === 'away' ? 'Everyone has been in during the last 7 days.' : view === 'win' ? `Nobody has completed a month of ${data.need} days yet.` : 'No clients yet. They appear here once they create an account on the website.';
+  $('list').replaceChildren(...show.map((c) => { const li = el('li'), w = el('button', 'who', c.name), n = el('div', 'n'), l = el('div', 'last'), k = days(c);
+    w.append(el('small', '', [c.branch, c.mobile || (c.last4 ? 'mobile ends ' + c.last4 : '')].filter(Boolean).join(' · '))); w.onclick = () => open(c);
+    n.append(el('b', '', k), ` of ${data.need} days`); n.title = `Days attended in ${mn}`;
+    if (view === 'win') l.append(el('span', 'g', `${c.streak} ${c.streak === 1 ? 'month' : 'months'}`), el('small', '', data.rewards.filter((r) => r[0] <= c.streak).pop()[1])); else l.append(el('span', away(c) ? 'late' : '', c.last ? ago(gap(c.last)) : 'No punch in yet'), el('small', '', c.last ? day(c.last) : c.joined ? 'Joined ' + c.joined : '')); li.append(w, n, l);
+    if (/^\d{10}$/.test(c.mobile)) { const a = el('a', 'wa', 'WhatsApp'); a.href = `https://wa.me/91${c.mobile}` + (away(c) ? '?text=' + encodeURIComponent(`Hi ${c.name.split(/\s+/)[0]}, we’ve missed you at Country Fit ${c.branch}! Hope you’re doing well. When can we see you back in class?`) : ''); a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `WhatsApp ${c.name}`); li.append(a); }
+    return li; }));
+}
+function open(c) {
+  const [y, m] = data.month.split('-').map(Number), first = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, len = new Date(Date.UTC(y, m, 0)).getUTCDate(), on = new Set(c.visits.map((v) => +v[0].slice(8))), k = on.size;
+  $('dn').textContent = c.name; $('ds').textContent = `${$('mon').selectedOptions[0].textContent}: ${k} ${k === 1 ? 'day' : 'days'} attended. ${c.streak ? `${c.streak} consistent ${c.streak === 1 ? 'month' : 'months'} in a row. ` : ''}${c.last ? 'Last visit ' + day(c.last) + '.' : 'No punch in yet.'}`;
+  $('cal').replaceChildren(...['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => el('span', 'h', d)), ...Array.from({length: first}, () => { const e = el('span', 'h'); return e; }), ...Array.from({length: len}, (_, i) => { const e = el('span', (on.has(i + 1) ? 'on' : '') + (`${data.month}-${String(i + 1).padStart(2, '0')}` === data.today ? ' now' : ''), i + 1); if (on.has(i + 1)) e.setAttribute('aria-label', `${i + 1}, attended`); return e; }));
+  $('dlist').replaceChildren(...[...c.visits].reverse().map((v) => { const li = el('li'); li.append(el('span', '', day(v[0])), el('span', 'mute', `${v[1]}, ${v[3]}, ${v[2]}`)); return li; })); $('dlg').showModal();
+}
+$('dx').onclick = () => $('dlg').close(); $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) $('dlg').close(); });
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; draw(); } });
+$('q').addEventListener('input', draw); $('br').addEventListener('change', draw); $('mon').addEventListener('change', () => load($('mon').value));
+token ? load() : step(1);
+}
+</script>
+</body>
+</html>
