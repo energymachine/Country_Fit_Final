@@ -181,31 +181,25 @@ function who() {
   const on = !!store, u = on ? me : null, first = u ? u.name.trim().split(/\s+/)[0] : '';
   document.querySelectorAll('[data-acc]').forEach((b) => { b.hidden = !on; }); document.querySelectorAll('[data-new]').forEach((b) => { b.hidden = !on || !!u; }); document.querySelectorAll('[data-out]').forEach((b) => { b.hidden = !u; }); $('accbar').hidden = !on; $('accbar').firstElementChild.textContent = u ? `Hi, ${first}` : 'Log in';
   const a = $('acc'); a.classList.toggle('in', !!u); a.textContent = u ? `Hi, ${first}` : 'Log in'; a.setAttribute('aria-label', u ? `Your account, ${u.name}` : 'Log in'); document.querySelector('.navacc').textContent = u ? `Your account: ${u.name}` : 'Log in';
-  ['rn', 'gn', 'an', 'am'].forEach((id) => { $(id).parentElement.hidden = on; }); $('an').parentElement.parentElement.hidden = on;
+  ['rn', 'gn'].forEach((id) => { $(id).parentElement.hidden = on; });
   document.querySelectorAll('[data-asme]').forEach((p) => { p.hidden = !u; if (u) { p.textContent = 'Logged in as '; const b = document.createElement('b'); b.textContent = u.name; p.append(b); } });
-  if (u) { $('rn').value = $('gn').value = $('an').value = u.name; $('am').value = u.last4; if (dirty !== u.email) { $('ab').value = u.branch; dirty = u.email; } }
-  if (on) { $('rgo').textContent = u ? 'Post my review' : 'Log in to post'; $('ggo').textContent = u ? 'Share my transformation' : 'Log in to share'; $('ago').textContent = u ? 'Punch in' : 'Log in to punch in'; $('aagain').textContent = 'Back'; }
-  $('mf2').hidden = !u; if (u) { if (!$('dn').value) $('dn').value = u.name; rshow(); }
-  shut(); pshow();
+  if (u) $('rn').value = $('gn').value = u.name;
+  if (on) { $('rgo').textContent = u ? 'Post my review' : 'Log in to post'; $('ggo').textContent = u ? 'Share my transformation' : 'Log in to share'; }
+  if (u && !$('dn').value) $('dn').value = u.name;
+  pshow();
 }
-let dirty = '', prog = null;
-/* no punch in on Saturday and Sunday, by Pune time */
-function shut() {
-  const w = [0, 6].includes(new Date(today() + 'T00:00:00Z').getUTCDay()), h = $('hgo'), late = 'Punch in opens Monday'; $('aoff').hidden = !w;
-  ['ago', 'awa', 'hgo'].forEach((id) => $(id).classList.toggle('off', w)); h.textContent = w ? 'Opens Monday' : 'Punch in'; if (w) { h.removeAttribute('href'); h.setAttribute('aria-disabled', 'true'); } else { h.href = '#attendance'; h.removeAttribute('aria-disabled'); }
-  const b = $('ago'); if (w) { b.disabled = true; b.textContent = late; b.dataset.shut = 1; $('awa').hidden = true; if (!store) b.hidden = false; } else if (b.dataset.shut) { delete b.dataset.shut; b.disabled = false; mode(); }
-}
+let prog = null;
 /* days this month, consistent months in a row and rewards. Shown once the studio's script sends them */
 function pshow() {
   /* the preview has no real attendance, so it shows sample numbers */
   if (me && !prog && store && !store.live) prog = {today: today(), days: 5, here: true, need: 20, streak: 2, sample: true, rewards: [[1, 'Your photo on the Studio Board'], [2, 'Free 1-day pass for a friend'], [3, 'Trophy and felicitation'], [6, '15 extra days on your next membership'], [12, 'A gift from the studio']]};
-  const p = me && prog; $('prog').hidden = !p; if (!p) return;
+  const p = me && prog; $('plog').hidden = !!me || !store; $('pwait').hidden = !me || !!p; $('prog').hidden = !p; if (!p) return;
   const [y, m, d] = p.today.split('-').map(Number), name = (k) => new Date(Date.UTC(y, m - 1 + k, 1)).toLocaleDateString('en-IN', {timeZone: 'UTC', month: 'long'}), left = p.need - p.days, end = new Date(Date.UTC(y, m, 0)).getUTCDate(), n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
   let free = 0; for (let i = p.here ? d + 1 : d; i <= end; i++) if (new Date(Date.UTC(y, m - 1, i)).getUTCDay() % 6) free++;
   $('pn').textContent = p.days; $('pof').textContent = `of ${n(p.need, 'day')} in ${name(0)}`; $('pb').style.width = Math.min(100, p.days / p.need * 100) + '%';
   $('pmsg').textContent = left <= 0 ? `You did it! ${name(0)} is a consistent month.` : left <= free ? `${left <= 5 ? 'Just ' : ''}${n(left, 'more day')} to make ${name(0)} count. There ${free === 1 ? 'is 1 weekday' : `are ${free} weekdays`} left.` : `There aren’t enough weekdays left for ${name(0)} to count, but every workout still does. ${name(1)} is a fresh start!`;
   const done = p.streak * p.need + (left > 0 ? p.days : 0), next = p.rewards.find((r) => r[0] > p.streak); $('plist').replaceChildren(...p.rewards.map((r) => { const li = document.createElement('li'), got = r[0] <= p.streak, t = [['b', n(r[0], 'month')], ['span', r[1]], ['i', got ? '✓ Earned' : `${done} of ${r[0] * p.need} days`]]; li.className = got ? 'got' : r === next ? 'next' : ''; li.append(...t.map(([k, x]) => { const e = document.createElement(k); e.textContent = x; return e; })); const bar = document.createElement('div'), fill = document.createElement('u'); bar.className = 'pbar'; bar.setAttribute('aria-hidden', 'true'); fill.style.width = (got ? 100 : Math.min(100, done / (r[0] * p.need) * 100)) + '%'; bar.append(fill); li.append(bar); return li; }));
-  $('prule').textContent = `A consistent month is ${p.need} days or more, Monday to Friday. Two punch ins on one day count as one. If a month falls short, the count starts again.${p.sample ? ' These are sample numbers for the preview.' : ''}`;
+  $('prule').textContent = `A consistent month is ${p.need} days or more, Monday to Friday. Two classes on one day count as one. If a month falls short, the count starts again.${p.sample ? ' These are sample numbers for the preview.' : ''}`;
 }
 const go = (n) => { step = n; if (n === 1 || n === 3) { $('q' + n).prepend($('qd')); $('qd').hidden = n === 1 && !fresh; } $('qsend').textContent = fresh ? 'Create account' : 'Log in'; $('qswap').firstElementChild.textContent = fresh ? 'Already have an account?' : 'New here?'; $('qmode').textContent = fresh ? 'Log in' : 'Create account'; [1, 2, 3, 4].forEach((k) => { $('q' + k).hidden = k !== n; }); gshow(n); $('qerr').textContent = ''; $('qh').textContent = ['', fresh ? 'Create account' : 'Log in', 'Check your email', 'Create your account', 'Your account'][n];
   $('qp').textContent = n === 1 ? 'There is no password to remember.' : n === 2 ? `We sent a code to ${mail}. It works for 10 minutes. If you can’t see it, look in spam.` : n === 3 ? 'There is no account with this email yet. Add your details to create one.' : `${me?.name}, ${me?.email}, ${me?.branch}`; $(['', store?.live && GID.endsWith('.com') ? 'qh' : fresh ? 'qn' : 'qe', 'qc', $('qn').value ? 'qm' : 'qn', 'qout'][n]).focus(); };
@@ -238,7 +232,7 @@ ask('q2', 'Checking…', async () => { const c = $('qc').value; if (c.length !==
 ask('q3', 'Creating…', async () => { const d = details(); if (typeof d === 'string') return d; inside(await store.create({ticket, ...d})); });
 $('qc').addEventListener('input', () => { $('qc').value = $('qc').value.replace(/\D/g, '').slice(0, 6); });
 $('qback').onclick = () => go(1); $('qx').onclick = () => dlg.close(); dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-const logout = () => { if (store?.live && said()) navigator.serviceWorker?.getRegistration().then(async (g) => { const sub = await g?.pushManager.getSubscription(); await sub?.unsubscribe(); }).catch(() => {}); mem.set('cf-remind', ''); ['dn', 'qn', 'qm', 'qe'].forEach((k) => { $(k).value = ''; }); keepMe(null); $('rn').value = $('gn').value = $('an').value = $('am').value = ''; ['cf-name', 'cf-last4'].forEach((k) => mem.set(k, '')); $('adone').hidden = true; $('af').hidden = false; if (dlg.open) dlg.close(); };
+const logout = () => { ['dn', 'qn', 'qm', 'qe'].forEach((k) => { $(k).value = ''; }); keepMe(null); $('rn').value = $('gn').value = ''; if (dlg.open) dlg.close(); };
 $('qout').onclick = logout; document.querySelectorAll('[data-out]').forEach((b) => b.addEventListener('click', logout));
 document.querySelectorAll('[data-acc]').forEach((b) => b.addEventListener('click', () => login()));
 document.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', () => login(null, true)));
@@ -248,21 +242,19 @@ $('qmode').onclick = () => { fresh = !fresh; go(1); };
 const TZ = 'Asia/Kolkata', today = () => new Date().toLocaleDateString('en-CA', {timeZone: TZ}), clock = () => new Date().toLocaleTimeString('en-IN', {timeZone: TZ, hour: 'numeric', minute: '2-digit'});
 const nice = (d) => new Date(d).toLocaleDateString('en-IN', {timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric'});
 const hash = (s) => { let h = 5381; for (const c of s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
-const counts = (b, k) => { $('nB').textContent = b; $('nK').textContent = k; $('now').hidden = false; };
 let store = null;
 function apiStore() {
   const call = async (body) => { const r = await fetch(API, {method: 'POST', body: JSON.stringify({...body, token: me?.token || ''})}), d = await r.json(); if (!d.ok) throw new Error(d.error || 'failed'); return d; };
-  const pull = async () => { const d = await (await fetch(API + '?t=' + Date.now())).json(); if (Array.isArray(d.reviews)) { live = d.reviews.map(clean); paint(); } if (Array.isArray(d.goals)) { goals = d.goals.map(gclean); gpaint(); } if (d.present) counts(+d.present.Bavdhan || 0, +d.present.Kothrud || 0); };
+  const pull = async () => { const d = await (await fetch(API + '?t=' + Date.now())).json(); if (Array.isArray(d.reviews)) { live = d.reviews.map(clean); paint(); } if (Array.isArray(d.goals)) { goals = d.goals.map(gclean); gpaint(); } };
   const tick = () => { if (!document.hidden) pull().catch(() => {}); }; tick(); setInterval(tick, 20000); document.addEventListener('visibilitychange', tick);
-  return {live: true, remind: (o) => call({type: 'remind', ...o}), code: (email) => call({type: 'code', email}), verify: (email, code) => call({type: 'verify', email, code}), google: (credential) => call({type: 'google', credential}), create: (d) => call({type: 'create', ...d}), check: () => call({type: 'me'}),
+  return {live: true, code: (email) => call({type: 'code', email}), verify: (email, code) => call({type: 'verify', email, code}), google: (credential) => call({type: 'google', credential}), create: (d) => call({type: 'create', ...d}), check: () => call({type: 'me'}),
     photo: async (id) => { const d = await (await fetch(API + '?photo=' + encodeURIComponent(id))).json(); if (!d.ok) throw new Error('photo'); return 'data:image/jpeg;base64,' + d.data; },
     goal: async (g) => { const p = await Promise.all(g.photos.map((b) => b ? b64(b) : '')); const d = await call({type: 'goal', name: g.name, words: g.words, before: p[0], after: p[1]}); pull().catch(() => {}); return d; },
-    review: async (r) => { await call({type: 'review', ...r}); await pull().catch(() => {}); }, punch: async (p) => { const d = await call({type: 'attendance', ...p}); if (d.progress) prog = d.progress; pull().catch(() => {}); return d; }};
+    review: async (r) => { await call({type: 'review', ...r}); await pull().catch(() => {}); }};
 }
 function dbStore(db, assets) {
   db.collection('reviews').orderBy('at', 'desc').limit(60).onSnapshot((s) => { live = s.docs.map((d) => clean({...d.data(), id: d.id, date: nice(d.data().at)})); paint(); }, () => {});
   db.collection('goals').orderBy('at', 'desc').limit(24).onSnapshot((s) => { goals = s.docs.map((d) => gclean({...d.data(), id: d.id, date: nice(d.data().at)})); gpaint(); }, () => {});
-  let day = '', off = null; const watch = () => { if (day === today()) return; day = today(); off?.(); off = db.collection('attendance').where('date', '==', day).onSnapshot((s) => { const n = {Bavdhan: 0, Kothrud: 0}; s.docs.forEach((d) => { n[d.data().branch]++; }); counts(n.Bavdhan, n.Kothrud); }, () => {}); }; watch(); setInterval(watch, 60000);
   /* the preview cannot send emails, so it always takes the code 123456 */
   const acct = (e) => db.doc('accounts/a' + hash(e)); let seen = '';
   return {code: async () => ({preview: true}),
@@ -271,10 +263,9 @@ function dbStore(db, assets) {
     check: async () => { const s = await acct(me.email).get(); if (!s.exists && !s.metadata?.fromCache) throw new Error('login'); return {user: s.exists ? s.data() : me}; },
     photo: async (id) => '/_blob/' + id,
     goal: assets && (async (g) => { const ids = []; for (const b of g.photos) ids.push(b ? (await assets.upload(b)).id : ''); await db.doc('goals/g' + Date.now().toString(36) + hash(g.name + Math.random())).set({name: g.name, words: g.words, before: ids[0], after: ids[1], at: Date.now()}); return {}; }),
-    review: (r) => db.doc('reviews/r' + Date.now().toString(36) + hash(r.name + Math.random())).set({name: r.name, review: r.review, rating: r.rating, at: Date.now()}),
-    punch: async (p) => { const ref = db.doc(`attendance/${today()}_${p.branch}_${p.batch}_${hash(p.name.toLowerCase() + p.last4)}`), s = await ref.get(); if (s.exists) return {already: true, time: s.data().time}; const time = clock(); await ref.set({...p, date: today(), time, at: Date.now()}); return {time}; }};
+    review: (r) => db.doc('reviews/r' + Date.now().toString(36) + hash(r.name + Math.random())).set({name: r.name, review: r.review, rating: r.rating, at: Date.now()})};
 }
-function mode() { const on = !!store, g = !!store?.goal; $('ggo').hidden = $('gphotos').hidden = !g; $('gwa').hidden = g; $('glead').textContent = g ? 'Reached a goal? Share your story and your transformation photos.' : 'Reached a goal? Write your story, then add your transformation photos in the WhatsApp chat that opens.'; $('rgo').hidden = $('ago').hidden = !on; $('rwa').hidden = $('awa').hidden = on; $('rlead').textContent = on ? 'Trained with us? Your rating and review appear here the moment you post.' : 'Trained with us? Send us your rating and review, and we’ll add it here.';  who(); }
+function mode() { const on = !!store, g = !!store?.goal; $('ggo').hidden = $('gphotos').hidden = !g; $('gwa').hidden = g; $('glead').textContent = g ? 'Reached a goal? Share your story and your transformation photos.' : 'Reached a goal? Write your story, then add your transformation photos in the WhatsApp chat that opens.'; $('rgo').hidden = !on; $('rwa').hidden = on; $('rlead').textContent = on ? 'Trained with us? Your rating and review appear here the moment you post.' : 'Trained with us? Send us your rating and review, and we’ll add it here.';  who(); }
 
 /* rate and review */
 let rate = 0; const pick = $('pick'), RL = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
@@ -289,38 +280,9 @@ $('rf').addEventListener('submit', async (e) => { e.preventDefault(); if (!store
   catch (x) { if (!lost(x)) $('rerr').textContent = 'That did not go through. Check your connection and try again.'; } b.disabled = false; who(); });
 $('rwa').addEventListener('click', (e) => { const m = $('rerr').textContent = rbad(); if (m) { e.preventDefault(); return; } $('rwa').href = wa(`Hi Country Fit! My review for the website:\n${'★'.repeat(rate)}${'☆'.repeat(5 - rate)} (${rate}/5)\n${rtext.value.trim()}\n- ${rname.value.trim()}`); });
 
-/* punch in works only near the studio. The same check runs again in the Google script */
-const LOC = window.CFLocate, seen = {};
-const PT = {weekend: () => 'Punch in is closed on Saturday and Sunday. See you on Monday!', denied: () => LOC.help.denied, place: () => LOC.help.place, rough: () => LOC.help.rough,
-  far: (b) => `${seen.x ? `You’re about ${LOC.far(b, seen.x)} from the ${b} studio` : `You don’t seem to be at the ${b} studio`}. Punch in works only when you’re there. If you are inside, step near a window or the entrance and try again.`, other: (b) => `You seem to be at the ${b === 'Bavdhan' ? 'Kothrud' : 'Bavdhan'} studio. Please change the branch and punch in again.`};
-const where = async (b, slow) => { const x = seen.x = await LOC.find(slow); if (x.acc > 1000) throw new Error('rough'); if (!LOC.at(b, x)) throw new Error(LOC.at(b === 'Bavdhan' ? 'Kothrud' : 'Bavdhan', x) ? 'other' : 'far'); return x; };
-
-/* punch-in reminders: phone notifications, sent by the Google script */
-const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-$('mdays').innerHTML = DAY.slice(0, 5).map((d, i) => `<label class="chip"><input type="checkbox" value="${i + 1}" checked>${d}</label>`).join('');
-const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const said = () => { try { return JSON.parse(mem.get('cf-remind') || 'null'); } catch { return null; } };
-function rshow() { const r = said(), on = !!r && r.email === me?.email, no = store?.live && !canPush; $('mset').hidden = on || no; $('mgo').hidden = no; $('mgo').textContent = on ? 'Turn off reminders' : 'Turn on reminders';
-  $('mstate').textContent = on ? `Reminders are on: ${new Date('2026-01-01T' + r.time).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})}, ${[...r.days].filter((d) => d < 6).map((d) => DAY[d - 1]).join(', ')}. You won’t get one if you’ve already punched in.` : no ? (apple ? 'On iPhone, add this website to your Home Screen first: tap Share, then Add to Home Screen. Open it from there, log in and turn on reminders.' : 'This browser can’t show notifications. Please open countryfit.in in Chrome.') : 'We’ll send a notification to this phone if you haven’t punched in yet.'; }
-$('mf2').addEventListener('submit', async (e) => { e.preventDefault(); const err = $('merr'), b = $('mgo'), was = said(); err.textContent = ''; if (!store?.live) { err.textContent = 'This is the preview. Reminders work on countryfit.in.'; return; } b.disabled = true;
-  try { if (was && was.email === me.email) { const reg = await navigator.serviceWorker.getRegistration(), sub = await reg?.pushManager.getSubscription(); await store.remind({off: true, link: sub?.endpoint || ''}); await sub?.unsubscribe(); mem.set('cf-remind', ''); }
-    else { const days = [...document.querySelectorAll('#mdays :checked')].map((x) => x.value).join(''), time = $('mt').value; if (!time || !days) { err.textContent = 'Please choose a time and at least one day.'; return; }
-      b.textContent = 'Turning on…'; if (await Notification.requestPermission() !== 'granted') { err.textContent = 'Notifications are blocked. Please allow them for this website in your browser settings, then try again.'; return; }
-      const {key} = await store.remind({}), reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-      await (await reg.pushManager.getSubscription())?.unsubscribe(); const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: raw}); await store.remind({on: true, time, days, link: sub.endpoint}); mem.set('cf-remind', JSON.stringify({email: me.email, time, days})); } }
-  catch (x) { if (!lost(x)) err.textContent = 'That did not go through. Check your connection and try again.'; } finally { b.disabled = false; rshow(); } });
-
-/* attendance */
-const an = $('an'), am = $('am'), ab = $('ab'), at = $('at'); an.value = mem.get('cf-name'); am.value = mem.get('cf-last4'); if (mem.get('cf-branch')) ab.value = mem.get('cf-branch');
-at.value = +new Date().toLocaleString('en-GB', {timeZone: TZ, hour: '2-digit', hour12: false}) < 14 ? 'Morning' : 'Evening';
-am.addEventListener('input', () => { am.value = am.value.replace(/\D/g, '').slice(0, 4); });
-const abad = () => !an.value.trim() ? 'Please add your name.' : am.value.length !== 4 ? 'Please add the last 4 digits of your mobile, so we can tell apart members with the same name.' : '';
-const keep = () => { mem.set('cf-name', an.value.trim()); mem.set('cf-last4', am.value); mem.set('cf-branch', ab.value); };
-$('af').addEventListener('submit', async (e) => { e.preventDefault(); if (!store || !need($('aerr'))) return; const m = $('aerr').textContent = abad(); if (m) return; const b = $('ago'); b.disabled = true; b.textContent = 'Punching in…'; dispatchEvent(new Event('cf:punch'));
-  try { const p = {name: an.value.trim(), last4: am.value, branch: ab.value, batch: at.value}; if (store.live) { b.textContent = 'Checking your location…'; Object.assign(p, await where(p.branch, () => { b.textContent = 'Still finding you…'; })); b.textContent = 'Punching in…'; } const d = await store.punch(p); keep(); $('atime').textContent = d.time; $('amsg').textContent = d.already ? `${p.name}, you had already punched in for the ${p.batch.toLowerCase()} batch at ${p.branch}.` : `${p.name}, you’re in for the ${p.batch.toLowerCase()} batch at ${p.branch}. Have a great workout!`; $('af').hidden = true; $('adone').hidden = false; $('adone').focus({preventScroll: true}); }
-  catch (x) { if (PT[x.message]) $('aerr').textContent = PT[x.message](ab.value); else if (!lost(x)) $('aerr').textContent = 'That did not go through. Check your connection and try again.'; } b.disabled = false; who(); });
-$('aagain').onclick = () => { if (!me) an.value = am.value = ''; $('adone').hidden = true; $('af').hidden = false; an.focus(); };
-$('awa').addEventListener('click', (e) => { const m = $('aerr').textContent = abad(); if (m) { e.preventDefault(); return; } keep(); dispatchEvent(new Event('cf:punch')); $('awa').href = wa(`Attendance: ${an.value.trim()} (${am.value})\n${ab.value}, ${at.value} batch\n${nice(Date.now())}, ${clock()}`); });
+$('plg').onclick = () => login();
+/* the punch-in reminders have stopped: clear any this phone had */
+if (mem.get('cf-remind')) { mem.set('cf-remind', ''); navigator.serviceWorker?.getRegistration().then(async (g) => { await (await g?.pushManager.getSubscription())?.unsubscribe(); }).catch(() => {}); }
 
 /* diet form: the same questions as the studio's Google Form, sent to the diet number on WhatsApp */
 const DIET = '919637159812', picked = (n) => [...document.querySelectorAll(`#df [name=${n}]:checked`)].map((x) => x.value).join(', ');
@@ -336,6 +298,6 @@ $('fsend').addEventListener('click', (e) => { const n = $('fn').value.trim(); $(
 $('yr').textContent = new Date().getFullYear();
 
 /* ---------- start: keep this last, it uses everything above ---------- */
-if (API) store = apiStore(); mode(); if (store) recheck(); if (/[?&]to=punch/.test(location.search)) { if (me) location.replace('/punch'); else login(() => { location.href = '/punch'; }); } setInterval(shut, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) shut(); });
+if (API) store = apiStore(); mode(); if (store) recheck(); document.addEventListener('visibilitychange', () => { if (!document.hidden && store) recheck(); });
 if (!API && window.claude?.use) Promise.all([window.claude.use('db'), window.claude.use('assets').catch(() => null)]).then(([db, assets]) => { if (db) { store = dbStore(db, assets); mode(); recheck(); } }).catch(() => {});
 }
