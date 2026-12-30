@@ -12,7 +12,7 @@ const mem = {get: (k) => { try { return localStorage.getItem(k) || ''; } catch {
 
 /* menu */
 const nav = $('nav'), menu = $('menu'), setMenu = (on) => { nav.classList.toggle('on', on); menu.setAttribute('aria-expanded', on); };
-menu.onclick = () => setMenu(!nav.classList.contains('on')); nav.addEventListener('click', () => setMenu(false));
+menu.onclick = () => setMenu(!nav.classList.contains('on')); nav.addEventListener('click', () => { setMenu(false); nav.classList.add('shut'); document.activeElement?.blur(); }); ['pointerover', 'focusin'].forEach((k) => nav.addEventListener(k, (e) => { if (!nav.contains(e.relatedTarget)) nav.classList.remove('shut'); }));
 
 /* classes */
 const C = [['zumba', 'Zumba', 'Latin and Bollywood dance cardio'], ['aerobics', 'Aerobics', 'Heart-pumping step and floor routines'], ['core', 'Core Training', 'Abs, planks and a strong centre'], ['yoga', 'Yoga', 'Flexibility, balance and calm'], ['functional', 'Functional Training', 'Kettlebells, bands and circuits'], ['weight', 'Weight Training', 'Coach-guided strength and toning']];
@@ -59,6 +59,8 @@ let sx = null; modal.addEventListener('touchstart', (e) => { sx = e.target.close
 const count = (L) => { const v = L.filter((x) => x[2]).length, p = L.length - v; return [p && `${p} photo${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
 /* an album card: [title, line, items, focus] ; the first item is the cover */
 const albums = (el, A) => { el.innerHTML = A.map(([t, l, L, pos], i) => `<button class="album${L.length > 1 ? ' many' : ''}" data-i="${i}" aria-label="Open ${t}: ${count(L)}"><span class="ph0"><img src="img/t/${L[0][0]}.jpg" alt="" loading="lazy"${pos ? ` style="object-position:${pos}"` : ''}>${L[0][2] ? `<video src="video/${L[0][0]}.mp4" muted loop playsinline preload="none"></video>` : ''}</span><span class="n"><b>${t}</b><small>${l ? l + '. ' : ''}${count(L)}</small></span></button>`).join('');
+  /* the first row shows; a button opens the rest */
+  if (A.length > 3) { const m = document.createElement('button'), t = () => { m.textContent = el.classList.contains('all') ? 'Show fewer' : `Show all ${A.length}`; m.setAttribute('aria-expanded', el.classList.contains('all')); }; m.className = 'btn ghost more'; t(); m.onclick = () => { if (!el.classList.toggle('all')) el.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); t(); }; el.after(m); }
   el.addEventListener('click', (e) => { const b = e.target.closest('.album'); if (b) openSet(A[+b.dataset.i][2]); });
   el.querySelectorAll('video').forEach((v) => { v.addEventListener('playing', () => { v.style.opacity = 1; }); if (!RM) new IntersectionObserver((es) => { es.at(-1).isIntersecting ? v.play().catch(() => {}) : v.pause(); }, {threshold: .4}).observe(v); }); };
 
@@ -192,7 +194,7 @@ let prog = null;
 /* days this month, consistent months in a row and rewards. Shown once the studio's script sends them */
 function pshow() {
   /* the preview has no real attendance, so it shows sample numbers */
-  if (me && !prog && store && !store.live) prog = {today: today(), days: 5, here: true, need: 20, streak: 2, sample: true, rewards: [[1, 'Your photo on the Studio Board'], [2, 'Free 1-day pass for a friend'], [3, 'Trophy and felicitation'], [6, '15 extra days on your next membership'], [12, 'A gift from the studio']]};
+  if (me && !prog && store && !store.live) prog = {today: today(), days: 5, here: true, need: 20, streak: 2, sample: true, rewards: [[1, 'Free 1-day pass for a friend'], [2, 'Your photo on the Studio Board'], [3, 'Trophy and felicitation'], [6, '15 extra days on your next membership'], [12, 'A gift from the studio']]};
   const p = me && prog; $('plog').hidden = !!me || !store; $('pwait').hidden = !me || !!p; $('prog').hidden = !p; if (!p) return;
   const [y, m, d] = p.today.split('-').map(Number), name = (k) => new Date(Date.UTC(y, m - 1 + k, 1)).toLocaleDateString('en-IN', {timeZone: 'UTC', month: 'long'}), left = p.need - p.days, end = new Date(Date.UTC(y, m, 0)).getUTCDate(), n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
   let free = 0; for (let i = p.here ? d + 1 : d; i <= end; i++) if (new Date(Date.UTC(y, m - 1, i)).getUTCDay() % 6) free++;

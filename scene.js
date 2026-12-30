@@ -139,7 +139,7 @@ const OBJ = {
     const trail = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, .022, 6), neon); land.add(trail);
     const sun = mesh(new THREE.CircleGeometry(1.15, 72), new THREE.MeshBasicMaterial({color: 0xd9ffb0, toneMapped: false}), -2.7, 1.75, -3.6);
     land.position.y = -1.35; land.rotation.x = .1; n.add(glow(8, .7, -3.9), sun, land); n.children[0].position.set(-2.7, 1.7, -3.9);
-    return {node: n, w: 9.2, h: 3.7, cover: true, tick(t, v) { land.rotation.y = v * .22 + sin(t * .15) * .05; sun.position.y = 1.25 - v * .9; n.children[0].position.y = sun.position.y;
+    return {node: n, w: 11, h: 3.7, tick(t, v) { land.rotation.y = v * .22 + sin(t * .15) * .05; sun.position.y = 1.25 - v * .9; n.children[0].position.y = sun.position.y;
       const a = fg.attributes.position; for (let i = 0; i < a.count; i++) { const x = F0[i * 3]; a.setZ(i, sin(t * 5 - x * 12) * .07 * x * 2); } a.needsUpdate = true;
       ng && (trail.geometry.setDrawRange(0, Math.floor(trail.geometry.index.count * min(1, max(0, .95 - v)) / 6) * 6)); } };
   },
@@ -222,7 +222,7 @@ function draw(t) {
     const r = s.el.getBoundingClientRect(), on = r.width > 0 && r.bottom > -H * .35 && r.top < H * 1.35;
     if (!on) { if (s.o) s.o.node.visible = false; continue; }
     if (!s.o) { s.o = s.make(); s.o.wrap = new THREE.Group(); s.o.wrap.add(s.o.node); scene.add(s.o.wrap); }
-    const o = s.o, fit = o.cover ? max(r.width / o.w, r.height / o.h) : min(r.width / o.w, r.height / o.h), v = (r.top + r.height / 2) / H - .5;
+    const o = s.o, fit = min(r.width / o.w, r.height / o.h), v = (r.top + r.height / 2) / H - .5;
     o.node.visible = true; o.wrap.position.set((r.left + r.width / 2 - W / 2) * upp, -(r.top + r.height / 2 - H / 2) * upp, 0);
     o.wrap.scale.setScalar(fit * upp); o.wrap.rotation.set(my * .25, mx * .4, 0); o.tick(t, v);
   }
