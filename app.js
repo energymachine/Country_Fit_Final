@@ -25,21 +25,23 @@ $('coaches').innerHTML = T.map(([f, n, r]) => `<article class="coach">${f ? `<im
 
 /* viewer for videos and photos */
 const modal = $('modal'), mv = $('mv'), mf = $('mf'); let opener = null;
+/* plays with sound; if a browser refuses that, it plays silently and the sound button in the player still works */
+const loud = (v) => { v.muted = false; return v.play().catch((e) => { if (e.name !== 'NotAllowedError') throw e; v.muted = true; return v.play(); }); };
 const show = (video) => { opener = document.activeElement; mv.hidden = !video; mf.hidden = video; modal.classList.add('on'); $('mx').focus(); };
 const close = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); modal.classList.remove('on', 'gal'); $('mcount').textContent = ''; mprev.hidden = mnext.hidden = true; mv.pause(); mv.removeAttribute('src'); mv.load(); opener?.focus({preventScroll: true}); dispatchEvent(new Event('cf:closed')); };
-/* class videos: hover plays them in the card on a computer, a tap does on a phone; the play icon opens full screen */
+/* class videos: hover plays them silently in the card on a computer; a tap or click plays them with sound; the play icon opens full screen */
 let playing = null, wait = 0, touch = false;
 const stop = (c = playing) => { if (!c) return; clearTimeout(wait); c.classList.remove('on', 'load'); c.querySelector('.hit').setAttribute('aria-pressed', false); c.querySelector('video').pause(); if (playing === c) playing = null; };
-const start = (c) => { if (playing === c) return; stop(); playing = c; const v = c.querySelector('video'); if (!v.src) v.src = `video/${c.dataset.k}.mp4`; c.classList.add('load'); c.querySelector('.hit').setAttribute('aria-pressed', true);
-  v.play().then(() => { if (playing === c) { c.classList.remove('load'); c.classList.add('on'); } else v.pause(); }).catch(() => { if (playing === c) stop(c); }); };
-const full = (c) => { const v = c.querySelector('video'), t = v.currentTime || 0; stop(); mv.src = `video/${c.dataset.k}.mp4`; mv.addEventListener('loadedmetadata', () => { mv.currentTime = t; }, {once: true}); show(true); mv.play().catch(() => {}); modal.requestFullscreen?.().catch(() => {}); };
+const start = (c, sound) => { if (playing === c) return; stop(); playing = c; const v = c.querySelector('video'); v.muted = true; if (!v.src) v.src = `video/${c.dataset.k}.mp4?v=2`; c.classList.add('load'); c.querySelector('.hit').setAttribute('aria-pressed', true);
+  (sound ? loud(v) : v.play()).then(() => { if (playing === c) { c.classList.remove('load'); c.classList.add('on'); } else v.pause(); }).catch(() => { if (playing === c) stop(c); }); };
+const full = (c) => { const v = c.querySelector('video'), t = v.currentTime || 0; stop(); mv.src = `video/${c.dataset.k}.mp4?v=2`; mv.addEventListener('loadedmetadata', () => { mv.currentTime = t; }, {once: true}); show(true); loud(mv).catch(() => {}); modal.requestFullscreen?.().catch(() => {}); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && modal.classList.contains('on')) close(); });
 document.querySelectorAll('.card').forEach((c) => {
   c.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
   c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(() => start(c), 120); } });
   c.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(wait); stop(c); } });
   c.querySelector('.play').addEventListener('click', () => full(c));
-  c.querySelector('.hit').addEventListener('click', (e) => { if (touch || e.detail === 0) playing === c ? stop(c) : start(c); else start(c); });
+  c.querySelector('.hit').addEventListener('click', (e) => { if (touch || e.detail === 0) playing === c ? stop(c) : start(c, true); else if (playing !== c) start(c, true); else { const v = c.querySelector('video'); if (v.muted) loud(v).catch(() => {}); else v.muted = true; } });
   new IntersectionObserver((es) => { if (!es.at(-1).isIntersecting) stop(c); }).observe(c);
 });
 $('mx').onclick = () => close(); modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
@@ -51,14 +53,14 @@ const badge = '<span class="vb" aria-hidden="true"><svg width="18" height="18" v
 let set = [], at0 = 0; const mprev = $('mprev'), mnext = $('mnext');
 const big = (f) => /^(data:image\/jpeg;base64,|\/_blob\/)/.test(f) ? f : `img/g/${f}.jpg`; /* clients' own photos come with their full address */
 const view = (i) => { at0 = (i + set.length) % set.length; const [f, c, v] = set[at0]; mv.pause(); mv.hidden = !v; mf.hidden = !!v; $('mcount').textContent = (v ? c + '  ·  ' : '') + (set.length > 1 ? `${at0 + 1} of ${set.length}` : '');
-  if (v) { mv.src = `video/${f}.mp4`; mv.play().catch(() => {}); } else { $('mi').src = big(f); $('mi').alt = c; $('mc').textContent = c; const n = set[(at0 + 1) % set.length]; if (!n[2]) new Image().src = big(n[0]); } };
+  if (v) { mv.src = `video/${f}.mp4?v=2`; loud(mv).catch(() => {}); } else { $('mi').src = big(f); $('mi').alt = c; $('mc').textContent = c; const n = set[(at0 + 1) % set.length]; if (!n[2]) new Image().src = big(n[0]); } };
 const openSet = (items, i = 0) => { set = items; modal.classList.add('gal'); mprev.hidden = mnext.hidden = items.length < 2; show(!!items[i][2]); view(i); };
 mprev.onclick = () => view(at0 - 1); mnext.onclick = () => view(at0 + 1);
 document.addEventListener('keydown', (e) => { if (!modal.classList.contains('gal') || set.length < 2) return; if (e.key === 'ArrowRight') view(at0 + 1); if (e.key === 'ArrowLeft') view(at0 - 1); });
 let sx = null; modal.addEventListener('touchstart', (e) => { sx = e.target.closest('video,button') ? null : e.touches[0].clientX; }, {passive: true}); modal.addEventListener('touchend', (e) => { if (sx === null || set.length < 2 || !modal.classList.contains('gal')) return; const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 45) view(at0 + (d < 0 ? 1 : -1)); });
 const count = (L) => { const v = L.filter((x) => x[2]).length, p = L.length - v; return [p && `${p} photo${p > 1 ? 's' : ''}`, v && `${v} video${v > 1 ? 's' : ''}`].filter(Boolean).join(', '); };
 /* an album card: [title, line, items, focus] ; the first item is the cover */
-const albums = (el, A) => { el.innerHTML = A.map(([t, l, L, pos], i) => `<button class="album${L.length > 1 ? ' many' : ''}" data-i="${i}" aria-label="Open ${t}: ${count(L)}"><span class="ph0"><img src="img/t/${L[0][0]}.jpg" alt="" loading="lazy"${pos ? ` style="object-position:${pos}"` : ''}>${L[0][2] ? `<video src="video/${L[0][0]}.mp4" muted loop playsinline preload="none"></video>` : ''}</span><span class="n"><b>${t}</b><small>${l ? l + '. ' : ''}${count(L)}</small></span></button>`).join('');
+const albums = (el, A) => { el.innerHTML = A.map(([t, l, L, pos], i) => `<button class="album${L.length > 1 ? ' many' : ''}" data-i="${i}" aria-label="Open ${t}: ${count(L)}"><span class="ph0"><img src="img/t/${L[0][0]}.jpg" alt="" loading="lazy"${pos ? ` style="object-position:${pos}"` : ''}>${L[0][2] ? `<video src="video/${L[0][0]}.mp4?v=2" muted loop playsinline preload="none"></video>` : ''}</span><span class="n"><b>${t}</b><small>${l ? l + '. ' : ''}${count(L)}</small></span></button>`).join('');
   /* the first row shows; a button opens the rest */
   if (A.length > 3) { const m = document.createElement('button'), t = () => { m.textContent = el.classList.contains('all') ? 'Show fewer' : `Show all ${A.length}`; m.setAttribute('aria-expanded', el.classList.contains('all')); }; m.className = 'btn ghost more'; t(); m.onclick = () => { if (!el.classList.toggle('all')) el.scrollIntoView({block: 'center', behavior: RM ? 'auto' : 'smooth'}); t(); }; el.after(m); }
   el.addEventListener('click', (e) => { const b = e.target.closest('.album'); if (b) openSet(A[+b.dataset.i][2]); });
@@ -115,7 +117,7 @@ const MEM = {
 };
 const ring = $('ring'), box = $('ringbox'); let L = [], P = [], panels = [], stepA = 36, ang = 0, goal = 0, drag = null, moved = 0, idle = 0, vis = false, last = -1, clip = null;
 /* the clip facing you plays by itself */
-const ringClip = () => { const p = vis && !modal.classList.contains('on') && P[last]?.[2] ? panels[last] : null; if (p === clip) return; if (clip) { clip.querySelector('video').pause(); clip.classList.remove('on'); } clip = p; if (p && !RM) { const v = p.querySelector('video'); if (!v.src) v.src = `video/${P[last][0]}.mp4`; v.play().then(() => { if (clip === p) p.classList.add('on'); else v.pause(); }).catch(() => {}); } };
+const ringClip = () => { const p = vis && !modal.classList.contains('on') && P[last]?.[2] ? panels[last] : null; if (p === clip) return; if (clip) { clip.querySelector('video').pause(); clip.classList.remove('on'); } clip = p; if (p && !RM) { const v = p.querySelector('video'); if (!v.src) v.src = `video/${P[last][0]}.mp4?v=2`; v.play().then(() => { if (clip === p) p.classList.add('on'); else v.pause(); }).catch(() => {}); } };
 const layout = () => { const w = ring.offsetWidth, R = w / 2 / Math.tan(Math.PI / P.length) * 1.1; ring.dataset.r = R; ring.dataset.tilt = Math.min(7, Math.asin(Math.min(1, .28 * w / R)) * 180 / Math.PI); /* more photos = flatter tilt, so the caption stays clear */ panels.forEach((p, i) => { p.style.transform = `rotateY(${i * stepA}deg) translateZ(${R}px)`; }); spin(); };
 const front = () => ((Math.round(-goal / stepA) % P.length) + P.length) % P.length;
 function spin() { ring.style.transform = `translateZ(${-ring.dataset.r}px) rotateX(${-ring.dataset.tilt}deg) rotateY(${ang}deg)`; panels.forEach((p, i) => { const z = Math.cos((ang + i * stepA) * Math.PI / 180); p.style.filter = `brightness(${(.62 + .38 * z).toFixed(2)})`; }); const f = front(); if (f !== last) { last = f; $('memcap').textContent = P[f][1]; ringClip(); panels.forEach((p, i) => { p.tabIndex = i === f ? 0 : -1; }); } }
