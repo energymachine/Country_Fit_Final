@@ -194,7 +194,7 @@ let prog = null;
 /* days this month, consistent months in a row and rewards. Shown once the studio's script sends them */
 function pshow() {
   /* the preview has no real attendance, so it shows sample numbers */
-  if (me && !prog && store && !store.live) prog = {today: today(), days: 5, here: true, need: 20, streak: 2, sample: true, rewards: [[1, 'Free 1-day pass for a friend'], [2, 'Your photo on the Studio Board'], [3, 'Trophy and felicitation'], [6, '15 extra days on your next membership'], [12, 'A gift from the studio']]};
+  if (me && !prog && store && !store.live) prog = {today: today(), days: 5, here: true, need: 20, streak: 2, sample: true, rewards: [[1, 'Free 1-day pass for a friend'], [2, 'Pack of healthy snacks and bars'], [3, 'Trophy and felicitation'], [6, '15 extra days on your next membership'], [12, 'A gift from the studio']]};
   const p = me && prog; $('plog').hidden = !!me || !store; $('pwait').hidden = !me || !!p; $('prog').hidden = !p; if (!p) return;
   const [y, m, d] = p.today.split('-').map(Number), name = (k) => new Date(Date.UTC(y, m - 1 + k, 1)).toLocaleDateString('en-IN', {timeZone: 'UTC', month: 'long'}), left = p.need - p.days, end = new Date(Date.UTC(y, m, 0)).getUTCDate(), n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
   let free = 0; for (let i = p.here ? d + 1 : d; i <= end; i++) if (new Date(Date.UTC(y, m - 1, i)).getUTCDay() % 6) free++;
