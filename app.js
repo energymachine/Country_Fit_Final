@@ -339,6 +339,6 @@ $('fsend').addEventListener('click', (e) => { const n = $('fn').value.trim(); $(
 $('yr').textContent = new Date().getFullYear();
 
 /* ---------- start: keep this last, it uses everything above ---------- */
-if (API) store = apiStore(); mode(); if (store) recheck(); setInterval(shut, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) shut(); });
+if (API) store = apiStore(); mode(); if (store) recheck(); if (/[?&]to=punch/.test(location.search)) { if (me) location.replace('/punch'); else login(() => { location.href = '/punch'; }); } setInterval(shut, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) shut(); });
 if (!API && window.claude?.use) Promise.all([window.claude.use('db'), window.claude.use('assets').catch(() => null)]).then(([db, assets]) => { if (db) { store = dbStore(db, assets); mode(); recheck(); } }).catch(() => {});
 }

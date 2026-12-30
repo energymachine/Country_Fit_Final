@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Punch in | Country Fit</title>
+<meta name="description" content="Punch in at Country Fit with one tap.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#080a08">
+<meta name="apple-mobile-web-app-title" content="Punch in">
+<link rel="canonical" href="https://countryfit.in/punch">
+<link rel="icon" href="img/punch-192.png"><link rel="apple-touch-icon" href="img/punch-180.png"><link rel="manifest" href="punch.webmanifest">
+<style>
+@font-face{font-family:"Saira Condensed";font-weight:800;src:url(fonts/saira-800.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:600 700;src:url(fonts/inter-600.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--g:#8ee04c;--disp:"Saira Condensed",Impact,sans-serif}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#080a08;color:#fff;font:17px/1.5 Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid #ffffff24}
+header b{display:flex;align-items:center;gap:10px;font:800 24px/1 var(--disp)}header img{height:44px;width:auto}header i{font-style:normal;color:var(--g)}a{color:var(--g)}header a{font-weight:600;font-size:15px;padding:12px 0}
+main{flex:1;width:100%;max-width:460px;margin:auto;padding:28px 20px calc(36px + env(safe-area-inset-bottom));display:grid;gap:18px;align-content:center;text-align:center}
+h1{font:800 44px/1 var(--disp);text-transform:uppercase;margin:0;overflow-wrap:anywhere}p{margin:0}.m{color:#aab5a5}
+#go{width:100%;min-height:190px;margin:8px 0;border:0;background:var(--g);color:#0a0d08;font:800 64px/1 var(--disp);text-transform:uppercase;cursor:pointer;box-shadow:0 7px 0 #5c9e26}#go:active{transform:translateY(5px);box-shadow:0 2px 0 #5c9e26}#go[disabled]{background:#1b2217;color:#c6d0c1;box-shadow:inset 0 0 0 1px #ffffff3d;font-size:34px;cursor:default;padding:20px}
+#go.done{background:none;color:var(--g);box-shadow:inset 0 0 0 5px var(--g);font-size:64px}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.bar{height:12px;background:#ffffff1f}.bar u{display:block;height:100%;background:var(--g)}
+.btn{display:grid;place-items:center;min-height:56px;width:100%;padding:0 20px;border:0;background:var(--g);color:#0a0d08;font:800 23px var(--disp);text-transform:uppercase;text-decoration:none;cursor:pointer}
+#err{color:#ffb3a7;font-weight:600}
+.add{margin-top:14px;padding:20px;background:#121710;border:1px solid #ffffff24;display:grid;gap:12px;text-align:left}.add h2{font:800 27px/1.05 var(--disp);text-transform:uppercase;margin:0}.add ol{margin:0;padding-left:22px}.add li{margin:6px 0}
+</style>
+</head>
+<body>
+<header><b><img src="img/logo-mark.png" alt="" width="37" height="44"><span>COUNTRY <i>FIT</i></span></b><a href="/#attendance">My progress</a></header>
+<main>
+  <h1 id="h"></h1>
+  <p class="m" id="p"></p>
+  <button id="go" aria-live="polite">Punch in</button>
+  <a class="btn" id="in" href="/?to=punch" hidden>Log in or create account</a>
+  <p id="err" role="alert"></p>
+  <div id="pr" hidden><p id="pt" style="margin-bottom:10px"></p><div class="bar" aria-hidden="true"><u id="pb"></u></div></div>
+  <section class="add" id="add" hidden><h2>Keep this button on your home screen</h2><p class="m" id="ap"></p><button class="btn" id="ab" hidden>Add to home screen</button><ol id="ao" hidden></ol></section>
+</main>
+<script>
+{
+const API = "https://script.google.com/macros/s/AKfycbxBNjOIT4kEYL9jE-U7HlSXsoaCTcWvNsBHuMh7n6swYkFynP83JsLttIekWBB5Mqf78w/exec", $ = (i) => document.getElementById(i), TZ = 'Asia/Kolkata';
+const PLACES = {Bavdhan: [18.519432, 73.77845], Kothrud: [18.5087174, 73.8227228]}, NEAR = 150;
+const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.setItem(k, ''); } catch {} };
+const day = () => new Date().toLocaleDateString('en-CA', {timeZone: TZ}), batch = () => +new Date().toLocaleString('en-GB', {timeZone: TZ, hour: '2-digit', hour12: false}) < 14 ? 'Morning' : 'Evening', closed = () => new Date(day() + 'T00:00:00Z').getUTCDay() % 6 === 0;
+const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, tap = home || /[?&]home=1/.test(location.search);
+const T = {weekend: 'Punch in is closed on Saturday and Sunday. See you on Monday!', denied: 'Punch in needs your location. Please allow location for this website in your phone’s settings, then try again.', place: 'We could not find your location. Please turn on location on your phone and try again.', rough: 'Your phone gave only a rough location. Please turn on precise location and try again.', far: 'You need to be at the studio to punch in.', busy: 'It’s busy just now. Please try again in a minute.'};
+let busy = false, seen = '';
+const last = () => { const me = get('cf-me'), d = get('cf-punch'); return me && d && d.who === me.email && d.day === day() && d.batch === batch() ? d : null; };
+
+function draw() {
+  const me = get('cf-me'), d = last(), off = closed(), first = me ? me.name.trim().split(/\s+/)[0] : '';
+  $('in').hidden = !!me; $('go').hidden = !me; $('go').className = d ? 'done' : ''; $('go').disabled = busy || !!d || off;
+  $('h').textContent = d ? `You’re in, ${first}!` : me ? `Hi, ${first}` : 'Punch in with one tap';
+  $('p').textContent = d ? `${d.batch} batch at ${d.branch}. Have a great workout!` : !me ? 'Log in once, and this page remembers you.' : off ? T.weekend : 'Reached the studio? Tap the button.';
+  if (!busy) $('go').textContent = d ? d.time : off ? 'Opens Monday' : 'Punch in';
+  const g = d?.progress; $('pr').hidden = !g; if (g) { $('pt').textContent = `${g.days} of ${g.need} days this month`; $('pb').style.width = Math.min(100, g.days / g.need * 100) + '%'; }
+}
+const fix = (o) => new Promise((ok, no) => { if (!navigator.geolocation) return no(new Error('place')); navigator.geolocation.getCurrentPosition((x) => ok({lat: x.coords.latitude, lng: x.coords.longitude, acc: x.coords.accuracy}), (e) => no(new Error(e.code === 1 ? 'denied' : 'place')), o); });
+const dist = (b, x) => { const k = Math.PI / 180, p = PLACES[b], u = Math.sin((x.lat - p[0]) * k / 2), v = Math.sin((x.lng - p[1]) * k / 2); return 12742000 * Math.asin(Math.sqrt(u * u + Math.cos(x.lat * k) * Math.cos(p[0] * k) * v * v)); };
+async function punch() {
+  const me = get('cf-me'); if (busy || !me || last() || closed()) return draw();
+  busy = true; $('err').textContent = ''; $('go').textContent = 'Checking your location…'; draw();
+  try {
+    let x; try { x = await fix({enableHighAccuracy: true, timeout: 15000, maximumAge: 0}); } catch (e) { if (e.message === 'denied') throw e; x = await fix({enableHighAccuracy: false, timeout: 10000, maximumAge: 60000}); }
+    if (x.acc > 1000) throw new Error('rough');
+    const branch = Object.keys(PLACES).sort((a, b) => dist(a, x) - dist(b, x))[0], m = dist(branch, x); if (m - Math.min(x.acc, 100) > NEAR) { const e = new Error('far'); e.note = `You’re about ${m < 950 ? Math.round(m / 50) * 50 + ' m' : (m / 1000).toFixed(m < 9950 ? 1 : 0) + ' km'} from the ${branch} studio. Punch in works once you’re there.`; throw e; }
+    $('go').textContent = 'Punching in…'; const b = batch(), dd = day(), d = await (await fetch(API, {method: 'POST', body: JSON.stringify({type: 'attendance', branch, batch: b, ...x, token: me.token})})).json(); if (!d.ok) throw new Error(d.error || 'server');
+    set('cf-punch', {who: me.email, day: dd, batch: b, branch, time: d.time, progress: d.progress && {days: d.progress.days, need: d.progress.need}}); navigator.vibrate?.(80);
+  } catch (e) { if (e.message === 'login') { set('cf-me', null); $('err').textContent = 'Please log in again.'; } else $('err').textContent = e.note || T[e.message] || 'That did not go through. Check your connection and try again.'; }
+  busy = false; draw();
+}
+$('go').onclick = punch;
+/* opened from the home screen icon or a reminder: punch in straight away, once per opening */
+const start = () => { draw(); if (tap && !document.hidden && seen !== 'x') { seen = 'x'; punch(); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) seen = ''; else start(); }); addEventListener('pageshow', (e) => { if (e.persisted) start(); });
+start();
+
+/* putting the icon on the home screen */
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), inside = /Instagram|FBAN|FBAV/.test(navigator.userAgent); let ask = null;
+const steps = (a) => { $('ao').hidden = false; $('ao').replaceChildren(...a.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; })); };
+if (!home) { $('add').hidden = false; $('ap').textContent = 'After that, one tap on the icon at the studio punches you in.';
+  if (inside) steps(['Open countryfit.in/punch in Chrome or Safari', 'Follow the steps shown there']);
+  else if (ios) steps(['Tap the Share button in Safari', 'Choose Add to Home Screen, then Add', 'Open Punch in from your home screen and log in once']);
+  else steps(['Tap the ⋮ menu in Chrome', 'Choose Add to home screen or Install app', 'Tap Punch in on your home screen when you reach the studio']); }
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; $('ab').hidden = false; $('ao').hidden = true; });
+$('ab').onclick = async () => { if (!ask) return; ask.prompt(); const r = await ask.userChoice; ask = null; $('ab').hidden = true; if (r.outcome !== 'accepted') { $('ao').hidden = false; } };
+addEventListener('appinstalled', () => { $('ab').hidden = $('ao').hidden = true; $('ap').textContent = 'Done! Look for the Punch in icon on your home screen.'; });
+}
+</script>
+</body>
+</html>
