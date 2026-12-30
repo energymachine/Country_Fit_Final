@@ -24,7 +24,7 @@ h1{font:800 44px/1 var(--disp);text-transform:uppercase;margin:0;overflow-wrap:a
 :focus-visible{outline:3px solid #fff;outline-offset:4px}
 .bar{height:12px;background:#ffffff1f}.bar u{display:block;height:100%;background:var(--g)}
 .btn{display:grid;place-items:center;min-height:56px;width:100%;padding:0 20px;border:0;background:var(--g);color:#0a0d08;font:800 23px var(--disp);text-transform:uppercase;text-decoration:none;cursor:pointer}
-#err{color:#ffb3a7;font-weight:600}
+#err{color:#ffb3a7;font-weight:600;white-space:pre-line}
 .add{margin-top:14px;padding:20px;background:#121710;border:1px solid #ffffff24;display:grid;gap:12px;text-align:left}.add h2{font:800 27px/1.05 var(--disp);text-transform:uppercase;margin:0}.add ol{margin:0;padding-left:22px}.add li{margin:6px 0}
 </style>
 </head>
@@ -39,14 +39,15 @@ h1{font:800 44px/1 var(--disp);text-transform:uppercase;margin:0;overflow-wrap:a
   <div id="pr" hidden><p id="pt" style="margin-bottom:10px"></p><div class="bar" aria-hidden="true"><u id="pb"></u></div></div>
   <section class="add" id="add" hidden><h2>Keep this button on your home screen</h2><p class="m" id="ap"></p><button class="btn" id="ab" hidden>Add to home screen</button><ol id="ao" hidden></ol></section>
 </main>
+<script src="locate.js?v=1230b"></script>
 <script>
 {
 const API = "https://script.google.com/macros/s/AKfycbxBNjOIT4kEYL9jE-U7HlSXsoaCTcWvNsBHuMh7n6swYkFynP83JsLttIekWBB5Mqf78w/exec", $ = (i) => document.getElementById(i), TZ = 'Asia/Kolkata';
-const PLACES = {Bavdhan: [18.519432, 73.77845], Kothrud: [18.5087174, 73.8227228]}, NEAR = 150;
+const LOC = window.CFLocate;
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.setItem(k, ''); } catch {} };
 const day = () => new Date().toLocaleDateString('en-CA', {timeZone: TZ}), batch = () => +new Date().toLocaleString('en-GB', {timeZone: TZ, hour: '2-digit', hour12: false}) < 14 ? 'Morning' : 'Evening', closed = () => new Date(day() + 'T00:00:00Z').getUTCDay() % 6 === 0;
 const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, tap = home || /[?&]home=1/.test(location.search);
-const T = {weekend: 'Punch in is closed on Saturday and Sunday. See you on Monday!', denied: 'Punch in needs your location. Please allow location for this website in your phone’s settings, then try again.', place: 'We could not find your location. Please turn on location on your phone and try again.', rough: 'Your phone gave only a rough location. Please turn on precise location and try again.', far: 'You need to be at the studio to punch in.', busy: 'It’s busy just now. Please try again in a minute.'};
+const T = {weekend: 'Punch in is closed on Saturday and Sunday. See you on Monday!', ...LOC.help, far: 'You need to be at the studio to punch in.', busy: 'It’s busy just now. Please try again in a minute.'};
 let busy = false, seen = '';
 const last = () => { const me = get('cf-me'), d = get('cf-punch'); return me && d && d.who === me.email && d.day === day() && d.batch === batch() ? d : null; };
 
@@ -58,15 +59,13 @@ function draw() {
   if (!busy) $('go').textContent = d ? d.time : off ? 'Opens Monday' : 'Punch in';
   const g = d?.progress; $('pr').hidden = !g; if (g) { $('pt').textContent = `${g.days} of ${g.need} days this month`; $('pb').style.width = Math.min(100, g.days / g.need * 100) + '%'; }
 }
-const fix = (o) => new Promise((ok, no) => { if (!navigator.geolocation) return no(new Error('place')); navigator.geolocation.getCurrentPosition((x) => ok({lat: x.coords.latitude, lng: x.coords.longitude, acc: x.coords.accuracy}), (e) => no(new Error(e.code === 1 ? 'denied' : 'place')), o); });
-const dist = (b, x) => { const k = Math.PI / 180, p = PLACES[b], u = Math.sin((x.lat - p[0]) * k / 2), v = Math.sin((x.lng - p[1]) * k / 2); return 12742000 * Math.asin(Math.sqrt(u * u + Math.cos(x.lat * k) * Math.cos(p[0] * k) * v * v)); };
 async function punch() {
   const me = get('cf-me'); if (busy || !me || last() || closed()) return draw();
   busy = true; $('err').textContent = ''; $('go').textContent = 'Checking your location…'; draw();
   try {
-    let x; try { x = await fix({enableHighAccuracy: true, timeout: 15000, maximumAge: 0}); } catch (e) { if (e.message === 'denied') throw e; x = await fix({enableHighAccuracy: false, timeout: 10000, maximumAge: 60000}); }
+    const x = await LOC.find(() => { $('go').textContent = 'Still finding you…'; });
     if (x.acc > 1000) throw new Error('rough');
-    const branch = Object.keys(PLACES).sort((a, b) => dist(a, x) - dist(b, x))[0], m = dist(branch, x); if (m - Math.min(x.acc, 100) > NEAR) { const e = new Error('far'); e.note = `You’re about ${m < 950 ? Math.round(m / 50) * 50 + ' m' : (m / 1000).toFixed(m < 9950 ? 1 : 0) + ' km'} from the ${branch} studio. Punch in works once you’re there.`; throw e; }
+    const branch = LOC.near(x); if (!LOC.at(branch, x)) { const e = new Error('far'); e.note = `You’re about ${LOC.far(branch, x)} from the ${branch} studio. Punch in works once you’re there.`; throw e; }
     $('go').textContent = 'Punching in…'; const b = batch(), dd = day(), d = await (await fetch(API, {method: 'POST', body: JSON.stringify({type: 'attendance', branch, batch: b, ...x, token: me.token})})).json(); if (!d.ok) throw new Error(d.error || 'server');
     set('cf-punch', {who: me.email, day: dd, batch: b, branch, time: d.time, progress: d.progress && {days: d.progress.days, need: d.progress.need}}); navigator.vibrate?.(80);
   } catch (e) { if (e.message === 'login') { set('cf-me', null); $('err').textContent = 'Please log in again.'; } else $('err').textContent = e.note || T[e.message] || 'That did not go through. Check your connection and try again.'; }
